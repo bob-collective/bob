@@ -33,6 +33,7 @@ import {
   buildTokenIndex,
 } from "../../src/util/input-resolver.js";
 import { fetchPrice } from "../../src/util/price-oracle.js";
+import { getTokenMetadata } from "../../src/chains/evm.js";
 
 // Use real-looking addresses so isAddress() recognises them as EVM addresses
 const USDC_ADDR = "0x833589fcd6edb6e08f4c7c32d4f71b54bda02913"; // USDC on Base
@@ -53,6 +54,14 @@ const routes: RouteInfo[] = [
     dstToken: WBTC_BOB_ADDR,
   },
 ];
+
+it("propagates unexpected metadata failures when building the token index", () => {
+  const error = new Error("invalid tokenlist entry");
+  vi.mocked(getTokenMetadata).mockImplementationOnce(() => {
+    throw error;
+  });
+  expect(() => buildTokenIndex(routes)).toThrow(error);
+});
 
 // ─── parseAssetChain ─────────────────────────────────────────────────────────
 

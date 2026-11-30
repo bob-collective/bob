@@ -1,4 +1,5 @@
 import { describe, it, expect, vi, beforeEach } from "vitest";
+import { zeroAddress } from "viem";
 
 // ─── Mock fixtures ──────────────────────────────────────────────────────────
 
@@ -60,11 +61,21 @@ vi.mock("../../src/util/rpc-resolver.js", () => ({
 
 // ─── Import after mocks ─────────────────────────────────────────────────────
 
-import { getEvmBalances, NATIVE_GAS_BUFFER, getTokenMetadata } from "../../src/chains/evm.js";
+import { getEvmBalances, NATIVE_GAS_BUFFER, getNativeToken, getTokenMetadata } from "../../src/chains/evm.js";
 
 // ─── Tests ──────────────────────────────────────────────────────────────────
 
 describe("getTokenMetadata", () => {
+  it("uses chain-specific metadata for the zero address", () => {
+    expect(getTokenMetadata(zeroAddress, "bitcoin")).toEqual({ symbol: "BTC", decimals: 8 });
+    expect(getTokenMetadata(zeroAddress, "ethereum")).toEqual({ symbol: "ETH", decimals: 18 });
+  });
+
+  it("identifies missing native metadata for strict callers", () => {
+    expect(() => getTokenMetadata(zeroAddress, "future-chain")).toThrow(`Unknown token ${zeroAddress} on chain "future-chain"`);
+    expect(() => getNativeToken("future-chain")).toThrow('unknown chain "future-chain"');
+  });
+
   // Regression: now that Tron routes exist, the gateway returns Tron (base58)
   // token addresses in the shared routes/quote list. getTokenMetadata must never
   // hand a non-EVM address to viem — viem throws an InvalidAddressError that
