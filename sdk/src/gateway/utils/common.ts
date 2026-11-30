@@ -9,6 +9,8 @@ import {
     hyperEvm,
     mainnet,
     optimism,
+    plasma,
+    polygon,
     sei,
     soneium,
     sonic,
@@ -62,6 +64,8 @@ export const supportedChainsMapping = {
     base,
     soneium,
     optimism,
+    plasma,
+    polygon,
     arbitrum,
     hyperevm: hyperEvm,
     // `hyperliquid` is the staging gateway's name for the same chain (id 999);

@@ -1,9 +1,21 @@
 import { Block } from 'bitcoinjs-lib';
-import { assert, describe, it } from 'vitest';
+import { assert, describe, expect, it } from 'vitest';
 import { MAINNET_ESPLORA_BASE_PATH } from '../src/esplora';
+import { getChainConfig } from '../src/gateway';
 import { getMerkleProof } from '../src/utils';
 
 describe('Utils Tests', () => {
+    it.each([
+        { slug: 'polygon', id: 137, symbol: 'POL' },
+        { slug: 'plasma', id: 9745, symbol: 'XPL' },
+    ])('resolves $slug by Gateway slug and chain ID', ({ slug, id, symbol }) => {
+        const chain = getChainConfig(slug);
+        expect(chain.id).toBe(id);
+        expect(getChainConfig(id)).toBe(chain);
+        expect(chain.nativeCurrency).toMatchObject({ symbol, decimals: 18 });
+        expect(chain.rpcUrls.default.http[0]).toMatch(/^https?:\/\//);
+    });
+
     // NOTE: this is a bit flaky due to slow response times from electrs
     it('should construct witness merkle proof from block', { timeout: 20000, skip: true }, async () => {
         const hash = '000000000000000000015712838394aeb93f5d45d0e5bec197382c08b375016e';

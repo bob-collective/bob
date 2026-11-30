@@ -49,6 +49,11 @@ export const CHAIN_IDS: Record<string, number> = Object.fromEntries(
   Object.entries(supportedChainsMapping).map(([name, chain]) => [name, (chain as Chain).id]),
 );
 
+function unknownTokenMetadata(address: string, chain: string, throwOnUnknown = true) {
+  if (throwOnUnknown === false) return { symbol: address.slice(0, 10), decimals: 18 };
+  throw new Error(`Unknown token ${address} on chain "${chain}" — cannot determine decimals. Use a known token symbol or verify the address.`);
+}
+
 /** Resolve token metadata from the tokenlist. For BTC, returns { symbol: "BTC", decimals: 8 }.
  *  Throws on unknown tokens by default (safe for amount calculations).
  *  Pass { throwOnUnknown: false } for display paths where best-effort metadata is acceptable. */
@@ -59,16 +64,11 @@ export function getTokenMetadata(address: string, chain: string, opts?: { throwO
 
   // Zero address represents the native token on EVM chains (ETH, BNB, etc.)
   if (isNativeToken(address)) {
-    return getNativeToken(chain);
+    return NATIVE_TOKENS.get(chain) ?? unknownTokenMetadata(address, chain, opts?.throwOnUnknown);
   }
 
   const entry = tokenIndex.get(address.toLowerCase());
-  if (!entry) {
-    if (opts?.throwOnUnknown === false) {
-      return { symbol: address.slice(0, 10), decimals: 18 };
-    }
-    throw new Error(`Unknown token ${address} on chain "${chain}" — cannot determine decimals. Use a known token symbol or verify the address.`);
-  }
+  if (!entry) return unknownTokenMetadata(address, chain, opts?.throwOnUnknown);
 
   // coingeckoId lives under `extensions` and identifies the underlying asset.
   const toMetadata = (t: TokenEntry) => ({ symbol: t.symbol, decimals: t.decimals, coingeckoId: t.extensions?.coingeckoId });
@@ -91,7 +91,7 @@ export function getTokenMetadata(address: string, chain: string, opts?: { throwO
  * Map of chain names to their native token metadata (symbol and decimals).
  * Built from supportedChainsMapping to ensure consistency with viem chain configs.
  */
-const NATIVE_TOKENS: Record<string, { symbol: string; decimals: number }> = Object.fromEntries(
+const NATIVE_TOKENS = new Map(
   Object.entries(supportedChainsMapping).map(([name, chain]) => [
     name,
     { symbol: chain.nativeCurrency.symbol, decimals: chain.nativeCurrency.decimals },
@@ -103,7 +103,7 @@ const NATIVE_TOKENS: Record<string, { symbol: string; decimals: number }> = Obje
  * @throws Error if chain is not in supportedChainsMapping
  */
 export function getNativeToken(chain: string): { symbol: string; decimals: number } {
-  const token = NATIVE_TOKENS[chain];
+  const token = NATIVE_TOKENS.get(chain);
   if (!token) throw new Error(`unknown chain "${chain}" — cannot determine native token`);
   return token;
 }
