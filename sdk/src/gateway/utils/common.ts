@@ -9,6 +9,7 @@ import {
     hyperEvm,
     mainnet,
     optimism,
+    polygon,
     sei,
     soneium,
     sonic,
@@ -68,6 +69,7 @@ export const supportedChainsMapping = {
     // register both aliases so the CLI resolves either until the API canonicalizes to `hyperevm`.
     hyperliquid: hyperEvm,
     robinhood,
+    polygon,
 } as const;
 
 const chainIdToChainConfigMapping = Object.values(supportedChainsMapping).reduce(
