@@ -9,7 +9,7 @@ There are several ways to bridge tokens to and from BOB, depending on which netw
 | Where Your Tokens Are                                    | How to Move Your Tokens to BOB                                                                                                |
 | -------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------- |
 | Centralized Exchanges (e.g. Coinbase, Binance, OKX)      | Bridge to Base, then [bridge from Base to BOB](https://app.gobob.xyz/bridge)                                                  |
-| Bitcoin                                                  | [Use the BOB Gateway](https://app.gobob.xyz/bridge)                                                                           |
+| Bitcoin                                                  | [Swap native BTC with BOB Gateway](/docs/user-hub/gateway-tutorial/btc-to-evm/)                                               |
 | Bitcoin Layer 2s                                         | [Use one of our trusted bridges](https://app.gobob.xyz/bridge)                                                                |
 | Ethereum                                                 | [Use one of our trusted bridges](https://app.gobob.xyz/bridge)                                                                |
 | Ethereum Layer 2s                                        | [Use one of our trusted bridges](https://app.gobob.xyz/bridge)                                                                |

@@ -8,7 +8,7 @@
 ## What if my wallet's RPC isn't working?
 
 - Try the **Tenderly public RPC**:
-  - https://bob-sepolia.explorer.gobob.xyz/
+  - https://bob.gateway.tenderly.co
 
 
 ## Can I use a custodian like Fireblocks or Anchorage?
@@ -84,7 +84,7 @@ If you are unable to connect to the BOB network, you can try changing the RPC no
 We recommend using the following network settings:
 
 - **Network Name**: BOB Mainnet
-- **New RPC URL**: https://bob-mainnet.public.blastapi.io
+- **New RPC URL**: https://rpc.gobob.xyz
 - **Chain ID**: 60808
 - **Symbol**: ETH
 - **Block Explorer URL**: https://explorer.gobob.xyz

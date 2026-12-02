@@ -7,7 +7,7 @@ sidebar_label: Bridge with Binance Web3 Wallet
 
 ## Task: Bridge from Bitcoin to BOB
 
-[BOB Gateway](https://app.gobob.xyz) lets you stake, swap, or lend your BTC from a single, unified interface so you can put your bitcoin to work earning yield faster than ever before.
+[BOB Gateway](https://app.gobob.xyz) swaps native BTC to and from tokens on 10 chains, including stablecoins, ETH, wrapped BTC and tokenized gold.
 
 We are partnering with Binance Web3 Wallet to offer this task to their users.
 
