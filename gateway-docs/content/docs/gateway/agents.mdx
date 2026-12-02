@@ -286,7 +286,7 @@ An agentic swap follows a consistent pattern: discover what is possible, get a q
 </Steps>
 
 <Callout>
-  The CLI currently uses the V3 SDK/API. For a direct V4 integration, submit signed raw Bitcoin transaction hex to `PATCH /v4/register-tx` for onramps; a txid alone is not accepted. Offramp and token-swap transactions are indexed from the source chain. See the [V4 migration notes](/gateway/migration).
+  The CLI's `orders` and `status` commands still return the V3 order format. For a direct V4 integration, submit signed raw Bitcoin transaction hex to `PATCH /v4/register-tx` for onramps; a txid alone is not accepted. Offramp and token-swap transactions are indexed from the source chain. See the [V4 migration notes](/gateway/migration).
 </Callout>
 
 ---

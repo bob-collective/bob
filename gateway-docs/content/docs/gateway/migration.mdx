@@ -117,7 +117,7 @@ Apply the [V4 upgrade checklist](#v4-upgrade-checklist), plus these changes from
 
 ### Upgrade from V2
 
-- **Multi-chain transaction data:** `offramp.tx` and `tokenSwap.tx` are tagged unions. EVM data has `to`, `data`, and `value`; Tron adds `feeLimit`; Solana contains a base64 unsigned `transaction` and `chainId`. Decode, sign, re-serialize, and broadcast Solana transactions with a Solana signer.
+- **Multi-chain transaction data:** `offramp.tx` and `tokenSwap.tx` are tagged unions. EVM data has `to`, `data`, and `value`; Tron adds `feeLimit`; Solana contains a base64 unsigned `transaction` and `chainId`. Decode, sign, re-serialize, and broadcast Solana transactions with a Solana signer. Gateway has no Solana routes today: the schema includes the Solana transaction type, but no Solana route is live.
 - **Quote parameters:** remove `gasRefill`, `strategyTarget`, and `strategyMessage`. Supply `refundAddress` as described above.
 - **Affiliate fees:** onramps and offramps accept multiple recipients. Token swaps accept at most one affiliate and expose it as `affiliate: { address, bps }`, charged on the source chain. More than one returns `TOO_MANY_AFFILIATES`; omit affiliates for fee-free swaps.
 - **Order amounts:** `srcInfo`, `dstInfo`, settled transfers, and pending Bitcoin payments carry optional `usd` values. The destination amount in `dstInfo` is an estimate; read settled amounts and transaction hashes from the status payload.
@@ -148,8 +148,8 @@ const quote = await gateway.getQuote({
   fromChain: 'bitcoin',
   fromToken: '0x0000000000000000000000000000000000000000',
   fromUserAddress: 'bc1q...',
-  toChain: 'bob',
-  toToken: '0x0555E30da8f98308EdB960aa94C0Db47230d2B9c',
+  toChain: 'base',
+  toToken: '0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913', // USDC on Base
   toUserAddress: '0x...',
   refundAddress: 'bc1q...', // Required to execute; use a source-chain address
   amount: parseBtc('0.1'),
