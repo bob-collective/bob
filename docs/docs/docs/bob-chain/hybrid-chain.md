@@ -13,7 +13,7 @@ BOB's hybrid architecture is built on two native bridges that provide secure ass
 ### BitVM Bridge: BTC on BOB
 
 :::info R&D
-BOB has released its BitVM testnet bridge. Mainnet is planned for Q4 2025. For details, see the dedicated [BitVM Bridge](/docs/bitvm) page.
+BOB has released its BitVM testnet bridge. BitVM is not yet live on mainnet. For details, see the dedicated [BitVM Bridge](/docs/bitvm) page.
 :::
 
 BOB has [released its BitVM testnet bridge](https://blog.gobob.xyz/posts/bob-bitvm-testnet-launch) a two-way light-client BTC bridge powered by [BitVM](/docs/bitvm) in partnership with [bitvm/acc](https://bitvm-acc.org/) members. The BitVM bridge represents the most secure BTC bridge design to date, operating under a superior 1-of-n security model where BTC deposits cannot be stolen as long as there is a single honest and online node in the network.
@@ -123,7 +123,7 @@ This unique approach defaults to Ethereum for data availability while allowing u
 
 BOB launched as an Ethereum L2 built with the [OP stack](https://docs.optimism.io/) and has now upgraded to a hybrid ZK rollup with [Kailua](https://github.com/risc0/kailua). The network operates with native Ethereum bridge contracts and supports multiple third-party Bitcoin bridges, providing familiar UX, wallets, tokens, and dapps as other EVM chains like Ethereum, Arbitrum, and Base.
 
-BOB tracks Bitcoin's state with an onchain BTC light client, verifying block headers and accepting transaction inclusion proofs. **This enables smart contracts on BOB to trustlessly use Bitcoin state in real time**, powering applications like [BOB Gateway](/docs/user-hub/onboard-to-bob/bob-gateway) for cross-chain Bitcoin DeFi.
+BOB tracks Bitcoin's state with an onchain BTC light client, verifying block headers and accepting transaction inclusion proofs. **This enables smart contracts on BOB to trustlessly use Bitcoin state in real time**, powering applications like [BOB Gateway](/docs/user-hub/gateway-tutorial/) for cross-chain Bitcoin DeFi.
 
 ### ⌛ Phase 2: Bitcoin "Soft" Finality
 
