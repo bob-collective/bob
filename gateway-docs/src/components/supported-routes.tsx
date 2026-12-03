@@ -4,9 +4,10 @@ import {
   chainBtcLabel,
   chainsSentence,
   directionLabel,
-  getRouteData,
   tokenRouteRows,
+  tryGetRouteData,
 } from '@/lib/routes';
+import { SupportedRoutesClient } from './supported-routes-client';
 
 const truncate = (address: string) => `${address.slice(0, 6)}…${address.slice(-4)}`;
 
@@ -22,10 +23,12 @@ function AddressCell({ chain, address }: { chain: string; address: string }) {
 
 /**
  * Renders the live route list on the server (revalidated hourly), so the HTML
- * that crawlers and LLMs fetch contains every chain and token.
+ * that crawlers and LLMs fetch contains every chain and token. If the server
+ * can't reach the API, browsers fetch the list client-side instead.
  */
 export async function SupportedRoutes() {
-  const data = await getRouteData();
+  const data = await tryGetRouteData();
+  if (!data) return <SupportedRoutesClient />;
   const { routes, chains, btcRouteCount } = data;
 
   return (

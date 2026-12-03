@@ -1,9 +1,10 @@
 import { source } from '@/lib/source';
 import { appName, links, siteUrl } from '@/lib/shared';
-import { chainsSentence, getRouteData } from '@/lib/routes';
+import { STATIC_CHAINS_SENTENCE, chainsSentence, tryGetRouteData } from '@/lib/routes';
 import { llms } from 'fumadocs-core/source';
 
-// Hourly: the chain list in the header comes from the live routes API.
+// Hourly: the chain list in the header comes from the live routes API (static
+// fallback when the API is unreachable).
 export const revalidate = 3600;
 
 const apiBase = 'https://gateway-api-mainnet.gobob.xyz';
@@ -18,8 +19,9 @@ export async function GET() {
     .getPageTree()
     .children.map((node) => indexNode(node).replaceAll('](/', `](${siteUrl}/`));
 
-  const data = await getRouteData();
-  const asOf = data.generatedAt.toISOString().slice(0, 10);
+  const data = await tryGetRouteData();
+  const chainsLabel = data ? `Chains (live, ${data.generatedAt.toISOString().slice(0, 10)})` : 'Chains';
+  const chains = data ? chainsSentence(data) : STATIC_CHAINS_SENTENCE;
 
   return new Response(
     [
@@ -30,7 +32,7 @@ export async function GET() {
       '## What Gateway is',
       '',
       '- **Native BTC, both directions.** BTC → token (onramp), token → BTC (offramp), and token → token swaps between chains. The user receives the token they chose, on the chain they chose, at their own address.',
-      `- **Chains (live, ${asOf}):** ${chainsSentence(data)} Every chain and token: [Supported Routes](${doc('/gateway/supported-routes')}).`,
+      `- **${chainsLabel}:** ${chains} Every chain and token: [Supported Routes](${doc('/gateway/supported-routes')}).`,
       '- **Assets:** stablecoins (USDT, USDC, USD₮0, DAI, EURC, PYUSD, RLUSD, USD1, JPYC, USDG), native gas tokens (ETH, BNB, AVAX, POL), wrapped BTC (WBTC, cbBTC, tBTC, LBTC, SolvBTC, BTCB), tokenized gold (XAUt, XAUt0, PAXG), LINK, and tokenized stocks and ETFs on Robinhood Chain (not available to U.S. persons or in some other jurisdictions).',
       `- **Not a wrapped-BTC bridge, not BOB-only, not BitVM.** Gateway swaps BTC for the asset the user picks. It does not mint its own BTC wrapper, it is not limited to the BOB chain, and its settlement does not use BitVM. BitVM is separate from BOB Gateway, which is live and swaps native BTC today ([BitVM docs](${doc('/docs/bitvm')})).`,
       `- **How a swap works (intents + RFQ):** the app or agent requests a quote. A solver prices it against live markets, and the API returns a signed quote, valid for one minute, with the guaranteed minimum output and a full fee breakdown. The user signs one transaction. Solvers fill from their own inventory: BTC in a Bitcoin wallet and USDT on Ethereum. Other chains and tokens are reached through onward swap and bridge providers such as Velora, Bungee, Across and LayerZero OFT. Nothing is pooled. ([Deep Dive](${doc('/gateway/technical')}))`,
