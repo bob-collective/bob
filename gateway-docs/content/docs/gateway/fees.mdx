@@ -22,7 +22,7 @@ Orders are filled by solvers quoting against live market prices. Gateway selects
 Affiliate fees are your revenue share: a basis-point cut of each swap, routed to one or more EVM addresses you control. This is how integrators monetize Gateway.
 
 <Callout>
-**Affiliate fees are paid out in USDT on Ethereum as part of each swap** — regardless of which route the user swapped. One basis point (`1 bps`) is `0.01%`, so `50 bps` is `0.50%`.
+**On BTC routes (onramps and offramps), affiliate fees are paid out in USDT on Ethereum as part of each swap.** Token swaps accept one affiliate and charge the fee on the source chain (see the [Migration Guide](/gateway/migration)). One basis point (`1 bps`) is `0.01%`, so `50 bps` is `0.50%`.
 </Callout>
 
 You configure affiliate fees **per quote** — there's no upfront registration. Pass one or more `{ address, bps }` pairs when you request a quote, and the fee is deducted as part of the swap and paid to your address(es) on settlement. Onramp and offramp quotes support splitting the fee across multiple recipients in a single quote — useful for revenue splits between an aggregator and an underlying integrator, referral programs, or multi-party agreements.
