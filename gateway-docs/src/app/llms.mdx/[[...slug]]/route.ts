@@ -1,7 +1,8 @@
 import { getLLMText, getPageMarkdownUrl, source } from '@/lib/source';
 import { notFound } from 'next/navigation';
 
-export const revalidate = false;
+// Hourly: supported-routes.md embeds the live route list.
+export const revalidate = 3600;
 
 export async function GET(_req: Request, { params }: RouteContext<'/llms.mdx/[[...slug]]'>) {
   const { slug } = await params;
