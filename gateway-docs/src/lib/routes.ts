@@ -116,6 +116,10 @@ export const chainBtcLabel = (chain: ChainSummary) => {
     : 'Yes (see directions per token)';
 };
 
+/** Static chain summary for when the live route data can't be fetched. */
+export const STATIC_CHAINS_SENTENCE =
+  'BOB Gateway supports 13 chains. Native BTC swaps go to and from 10 of them: Arbitrum, Avalanche, Base, BNB Chain, Ethereum, HyperEVM, Polygon, Robinhood Chain, Tron, Unichain; BOB and Plasma support token-to-token swaps.';
+
 /**
  * "BOB Gateway supports 13 chains. Native BTC swaps go to and from 10 of them: …;
  * BOB and Plasma support token-to-token swaps."
@@ -130,8 +134,8 @@ export function chainsSentence({ chains }: RouteData): string {
 }
 
 async function fetchJson(url: string): Promise<unknown> {
-  // Throws on failure on purpose: during ISR Next keeps serving the last good
-  // version; a fresh build fails rather than publishing an empty route list.
+  // Throws on failure; callers go through `tryGetRouteData`, which falls back to
+  // static text, so an unreachable API never fails the build or a request.
   const res = await fetch(url, { next: { revalidate: REVALIDATE_SECONDS } });
   if (!res.ok) throw new Error(`${url}: HTTP ${res.status}`);
   return res.json();
@@ -196,6 +200,19 @@ export async function getRouteData(): Promise<RouteData> {
     );
 
   return { routes: routes as Route[], tokenRoutes, chains, btcRouteCount, generatedAt: new Date(), symbol };
+}
+
+/**
+ * `getRouteData`, or `null` when the API or token list can't be fetched (the API
+ * blocks some hosting providers' servers). Callers render static fallback text.
+ */
+export async function tryGetRouteData(): Promise<RouteData | null> {
+  try {
+    return await getRouteData();
+  } catch (error) {
+    console.warn(`Gateway route data unavailable: ${error instanceof Error ? error.message : String(error)}`);
+    return null;
+  }
 }
 
 /** Token-to-token routes leaving `chain`, as display rows sorted for reading. */
