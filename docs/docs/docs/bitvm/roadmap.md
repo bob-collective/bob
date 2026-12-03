@@ -5,7 +5,7 @@ sidebar_position: 1
 # BitVM on BOB
 
 :::info
-BOB mainnet is live. BitVM is a new BTC bridge and is set to go live on mainnet in Q4 2025. You can try it out on testnet at [bitvm-testnet.gobob.xyz](https://bitvm-testnet.gobob.xyz/en).
+BitVM is not yet live on mainnet; it is in testnet/development. You can try it out on testnet at [bitvm-testnet.gobob.xyz](https://bitvm-testnet.gobob.xyz/en). BitVM is separate from [BOB Gateway](https://docs.gobob.xyz/gateway), which is live and swaps native BTC today.
 :::
 
 ## Current Status: BitVM Testnet
@@ -56,9 +56,9 @@ Users can access BitVM BTC on BOB through the Gateway interface at [bitvm-testne
 
 ## Roadmap
 
-### Q4 2025: Mainnet Launch
+### Mainnet Launch
 
-The BitVM bridge, built by BOB and bitvm/acc partners, will launch on mainnet in Q4 2025. This launch represents:
+The BitVM bridge, built by BOB and bitvm/acc partners, is not yet live on mainnet. Its mainnet launch represents:
 
 - **Institutional Adoption**: Early collaboration with future operators to ensure BitVM meets real-world needs
 - **Product Shaping**: Partners have the opportunity to influence product and client design

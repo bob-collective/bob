@@ -12,7 +12,7 @@ Welcome to BOB's User Hub - your gateway to Bitcoin-secured DeFi. Bridge assets,
 
 ### Supported Networks
 - **Ethereum**: ETH, USDC, USDT, DAI, and more ERC-20 tokens
-- **Bitcoin**: Native BTC with 1-transaction onboarding
+- **Bitcoin**: Swap native BTC with [BOB Gateway](/docs/user-hub/gateway-tutorial/btc-to-evm/)
 - **Other Networks**: Major L1s and L2s
 
 ### How to Bridge

@@ -16,7 +16,7 @@ The SDK calls `/v4` under the hood. See the [Migration Guide](/gateway/migration
 - Pass a **`refundAddress` on the source chain** for every quote you intend to execute. It is optional for a price-only quote, but order creation rejects a quote without one with `MISSING_REFUND_ADDRESS`. The SDK forwards the address you provide; it does not infer it from `fromUserAddress`.
 - Remove **`ownerAddress`** from quote parameters. It is no longer part of the V4 request.
 - Bitcoin signers must return **signed raw transaction hex**. The SDK submits it to Gateway for validation and broadcasting. Offramp and token-swap transactions are indexed from the source chain without `register-tx`.
-- `executeQuote` supports Bitcoin signing and viem-compatible EVM/Tron clients. **Solana source transactions require the API and a Solana signer**; the SDK does not sign Solana `VersionedTransaction` payloads. Solana can still be a destination for supported routes.
+- `executeQuote` supports Bitcoin signing and viem-compatible EVM/Tron clients. **Solana source transactions require the API and a Solana signer**; the SDK does not sign Solana `VersionedTransaction` payloads. Gateway has no Solana routes today: the API schema includes a Solana transaction type, but no Solana route is live.
 
 Quotes retain affiliate fees, optional USD amounts, and price impact. Orders retain pagination and discriminated settlement status. Use `getRoutes()` to discover current chains and tokens.
 
@@ -106,9 +106,9 @@ Omit `maxSlippage` to let Gateway recommend a slippage tolerance for the route. 
 
 Request a quote for the user's desired transaction:
 
-<Tabs items={["BTC to BOB","With Affiliate Fees","Token Swap","To Solana / Tron"]}>
+<Tabs items={["BTC to USDC on Base","With Affiliate Fees","Token Swap","To Tron"]}>
 
-<Tab value="BTC to BOB">
+<Tab value="BTC to USDC on Base">
 
 ```typescript
 import { parseBtc } from '@gobob/bob-sdk';
@@ -118,8 +118,8 @@ const quote = await gatewaySDK.getQuote({
   fromToken: '0x0000000000000000000000000000000000000000',
   fromUserAddress: 'bc1qafk4yhqvj4wep57m62dgrmutldusqde8adh20d',
   refundAddress: 'bc1qafk4yhqvj4wep57m62dgrmutldusqde8adh20d', // Bitcoin source-chain refund
-  toChain: 'bob',
-  toToken: '0x0555E30da8f98308EdB960aa94C0Db47230d2B9c',
+  toChain: 'base',
+  toToken: '0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913', // USDC on Base
   toUserAddress: '0x2D2E86236a5bC1c8a5e5499C517E17Fb88Dbc18c',
   amount: parseBtc("0.1"), // 0.1 BTC
 });
@@ -135,8 +135,8 @@ const quote = await gatewaySDK.getQuote({
   fromToken: '0x0000000000000000000000000000000000000000',
   fromUserAddress: 'bc1qafk4yhqvj4wep57m62dgrmutldusqde8adh20d',
   refundAddress: 'bc1qafk4yhqvj4wep57m62dgrmutldusqde8adh20d', // Bitcoin source-chain refund
-  toChain: 'bob',
-  toToken: '0x0555E30da8f98308EdB960aa94C0Db47230d2B9c',
+  toChain: 'base',
+  toToken: '0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913', // USDC on Base
   toUserAddress: '0x2D2E86236a5bC1c8a5e5499C517E17Fb88Dbc18c',
   amount: parseBtc("0.1"),
   // onramp/offramp accept multiple recipients; tokenSwap accepts exactly one
@@ -151,10 +151,10 @@ const quote = await gatewaySDK.getQuote({
 ```typescript
 // Cross-chain token swaps use the tokenSwap route.
 const quote = await gatewaySDK.getQuote({
-  fromChain: 'bob',
-  fromToken: '0x0555E30da8f98308EdB960aa94C0Db47230d2B9c', // source token on BOB
-  toChain: 'bob',
-  toToken: '0x...', // destination token
+  fromChain: 'ethereum',
+  fromToken: '0xA0b86991c6218b36c1d19D4a2e9Eb0cE3606eB48', // USDC on Ethereum
+  toChain: 'arbitrum',
+  toToken: '0xaf88d065e77c8cC2239327C5EDb3A432268e5831', // USDC on Arbitrum
   fromUserAddress: '0x...',
   refundAddress: '0x...', // Address on the source chain
   toUserAddress: '0x...',
@@ -164,18 +164,18 @@ const quote = await gatewaySDK.getQuote({
 
 </Tab>
 
-<Tab value="To Solana / Tron">
+<Tab value="To Tron">
 
 ```typescript
-// Destination addresses and tokens on Tron/Solana are Base58, not 0x-hex.
+// Destination addresses and tokens on Tron are Base58, not 0x-hex.
 const quote = await gatewaySDK.getQuote({
   fromChain: 'bitcoin',
   fromToken: '0x0000000000000000000000000000000000000000',
   fromUserAddress: 'bc1qafk4yhqvj4wep57m62dgrmutldusqde8adh20d',
   refundAddress: 'bc1qafk4yhqvj4wep57m62dgrmutldusqde8adh20d', // Bitcoin source-chain refund
-  toChain: 'solana',
-  toToken: 'EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v', // USDC mint (Base58)
-  toUserAddress: '7xKX...9aBc', // Base58 wallet address
+  toChain: 'tron',
+  toToken: 'TR7NHqjeKQxGTCi8q8ZY4pL8otSzgjLj6t', // USDT on Tron (Base58)
+  toUserAddress: 'T...', // Base58 wallet address
   amount: parseBtc("0.1"),
 });
 ```
@@ -185,7 +185,7 @@ const quote = await gatewaySDK.getQuote({
 </Tabs>
 
 <Callout type="warn">
-On EVM chains, token parameters (`fromToken`, `toToken`) must be `0x`-prefixed hex addresses, not symbols; on Tron/Solana they are Base58 identifiers. Use `getRoutes()` to find supported token addresses. For BTC, use the zero address `0x0000000000000000000000000000000000000000`.
+On EVM chains, token parameters (`fromToken`, `toToken`) must be `0x`-prefixed hex addresses, not symbols; on Tron they are Base58 identifiers. Use `getRoutes()` to find supported token addresses. For BTC, use the zero address `0x0000000000000000000000000000000000000000`.
 </Callout>
 
 <Callout type="idea">
@@ -203,8 +203,8 @@ const gateway = new GatewaySDK();
 const quote = await gateway.getQuote({
   fromChain: 'bitcoin',
   fromToken: '0x0000000000000000000000000000000000000000',
-  toChain: 'bob',
-  toToken: '0x0555E30da8f98308EdB960aa94C0Db47230d2B9c',
+  toChain: 'base',
+  toToken: '0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913', // USDC on Base
   toUserAddress: '0x2D2E86236a5bC1c8a5e5499C517E17Fb88Dbc18c',
   amount: parseBtc('0.1'),
   // Omit maxSlippage to request Gateway's recommendation.
@@ -219,9 +219,9 @@ The equivalent API request leaves out the `slippage` query parameter entirely:
 ```bash
 curl --get 'https://gateway-api-mainnet.gobob.xyz/v4/get-quote' \
   --data-urlencode 'srcChain=bitcoin' \
-  --data-urlencode 'dstChain=bob' \
+  --data-urlencode 'dstChain=base' \
   --data-urlencode 'srcToken=0x0000000000000000000000000000000000000000' \
-  --data-urlencode 'dstToken=0x0555E30da8f98308EdB960aa94C0Db47230d2B9c' \
+  --data-urlencode 'dstToken=0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913' \
   --data-urlencode 'recipient=0x2D2E86236a5bC1c8a5e5499C517E17Fb88Dbc18c' \
   --data-urlencode 'amount=10000000'
 ```
@@ -240,7 +240,7 @@ The `getQuote` response is a discriminated union — access fields through the a
 const quote = await gatewaySDK.getQuote({ /* ... */ });
 
 if ('onramp' in quote) {
-  // BTC to BOB/EVM
+  // BTC to a token on an EVM chain or Tron
   console.log('Input:', quote.onramp.inputAmount);          // GatewayTokenAmountV2 (has optional .usd)
   console.log('Fees:', quote.onramp.feeBreakdown);          // each line is GatewayTokenAmountV2
   console.log('Price impact:', quote.onramp.priceImpact);   // optional, fraction e.g. "-0.05"
@@ -266,7 +266,7 @@ if ('onramp' in quote) {
 ```
 
 <Callout type="idea">
-You don't need to handle all quote types — the response type matches your `fromChain`/`toChain` parameters. `fromChain: 'bitcoin'` with `toChain: 'bob'` always returns an `onramp` quote; a token-to-token pair (including to Tron/Solana) returns a `tokenSwap` quote.
+You don't need to handle all quote types — the response type matches your `fromChain`/`toChain` parameters: `fromChain: 'bitcoin'` returns an `onramp` quote, `toChain: 'bitcoin'` returns an `offramp` quote, and a token-to-token pair (including to Tron) returns a `tokenSwap` quote.
 </Callout>
 
 ## Execute the Quote

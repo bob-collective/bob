@@ -48,7 +48,7 @@ pnpm add @reown/appkit @reown/appkit-adapter-bitcoin
 ```typescript
 import { createAppKit } from '@reown/appkit/react';
 import { BitcoinAdapter } from '@reown/appkit-adapter-bitcoin';
-import { bob } from 'viem/chains';
+import { base } from 'viem/chains';
 
 // 1. Get projectId from https://cloud.reown.com
 const projectId = 'YOUR_PROJECT_ID';
@@ -76,7 +76,7 @@ const metadata = {
 
 createAppKit({
   adapters: [bitcoinAdapter],
-  networks: [bob],
+  networks: [base],
   metadata,
   projectId,
   features: {
@@ -105,8 +105,8 @@ function GatewayComponent() {
       fromToken: '0x0000000000000000000000000000000000000000',
       fromUserAddress: btcAddress,
       refundAddress: btcAddress, // Bitcoin refund address required for V4 execution
-      toChain: 'bob',
-      toToken: '0x0555E30da8f98308EdB960aa94C0Db47230d2B9c',
+      toChain: 'base',
+      toToken: '0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913', // USDC on Base
       toUserAddress: evmAddress,
       amount: parseBtc("0.1"),
     });
@@ -182,8 +182,8 @@ function GatewayComponent() {
       fromToken: '0x0000000000000000000000000000000000000000',
       fromUserAddress: address,
       refundAddress: address, // Bitcoin refund address required for V4 execution
-      toChain: 'bob',
-      toToken: '0x0555E30da8f98308EdB960aa94C0Db47230d2B9c',
+      toChain: 'base',
+      toToken: '0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913', // USDC on Base
       toUserAddress: evmAddress,
       amount: parseBtc("0.1"),
     });
@@ -239,8 +239,8 @@ function GatewayComponent() {
       fromToken: '0x0000000000000000000000000000000000000000',
       fromUserAddress: btcAddress,
       refundAddress: btcAddress, // Bitcoin refund address required for V4 execution
-      toChain: 'bob',
-      toToken: '0x0555E30da8f98308EdB960aa94C0Db47230d2B9c',
+      toChain: 'base',
+      toToken: '0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913', // USDC on Base
       toUserAddress: evmAddress,
       amount: parseBtc("0.1"),
     });
@@ -335,8 +335,8 @@ function GatewayComponent() {
       fromToken: '0x0000000000000000000000000000000000000000',
       fromUserAddress: btcAddress,
       refundAddress: btcAddress, // Bitcoin refund address required for V4 execution
-      toChain: 'bob',
-      toToken: '0x0555E30da8f98308EdB960aa94C0Db47230d2B9c',
+      toChain: 'base',
+      toToken: '0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913', // USDC on Base
       toUserAddress: evmAddress,
       amount: parseBtc("0.1"),
     });
@@ -379,7 +379,7 @@ function GatewayComponent() {
 
 ### Network Validation
 
-    Verify user is on Bitcoin mainnet (or testnet for testing)
+    Verify user is on Bitcoin mainnet. Gateway has no testnet.
   </Step>
   
   <Step>
