@@ -7,7 +7,7 @@ sidebar_label: Bridge with Binance Web3 Wallet
 
 ## Task: Bridge from Bitcoin to BOB
 
-[BOB Gateway](https://app.gobob.xyz) swaps native BTC to and from tokens on 10 chains, including stablecoins, ETH, wrapped BTC and tokenized gold.
+[BOB Gateway](https://app.gobob.xyz) supports 13 chains. On 10 of them, you can swap native BTC to and from tokens such as stablecoins, ETH, wrapped BTC and tokenized gold.
 
 We are partnering with Binance Web3 Wallet to offer this task to their users.
 

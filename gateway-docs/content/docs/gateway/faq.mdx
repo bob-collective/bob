@@ -31,7 +31,7 @@ For X-to-BTC transactions, the Bitcoin payout can be bumped to speed up confirma
 No. Once an order is created it either settles or is refunded — there is no cancel, and neither users nor integrators can trigger a refund themselves. Gateway settles refunds in both directions automatically; for X-to-BTC orders that happens after the escrow's on-chain refund delay. See [Refunds](/gateway/refunds).
 
 ### What chains are supported?
-Gateway swaps native BTC to and from tokens on Arbitrum, Avalanche, Base, BNB Chain, Ethereum, HyperEVM, Polygon, Robinhood Chain, Tron and Unichain. BOB and Plasma are supported for token-to-token routes only. See [Supported Routes](/gateway/supported-routes) for the current, live list.
+BOB Gateway supports 13 chains. You can swap native BTC to and from tokens on 10 of them: Arbitrum, Avalanche, Base, BNB Chain, Ethereum, HyperEVM, Polygon, Robinhood Chain, Tron and Unichain. BOB and Plasma support token-to-token swaps. See [Supported Routes](/gateway/supported-routes) for the current, live list.
 
 ### Is Gateway audited?
 Yes, BOB Gateway has been audited by Pashov and Common Prefix. For token → BTC swaps, the escrow releases only against an SPV proof of the Bitcoin payment, verified on-chain by a Bitcoin light client. BTC → token swaps are not SPV-verified: they are protected by the signed quote and Gateway's BTC refund; see the [Deep Dive](/gateway/technical).

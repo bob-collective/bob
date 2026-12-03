@@ -17,7 +17,7 @@ The Problem: Users and institutions want to do more with their Bitcoin: swap, sa
 
 BOB is doing for Bitcoin what neobanks did for fiat money - and then taking it into the future. Swap BTC into any asset or deposit directly into DeFi on any chain with a single click, powered by Bitcoin intents. Save, lend, and earn securely with native Bitcoin vaults.
 
-For Users: 1-click native BTC swaps, staking, DeFi deposits, and vaults - all accessible in a single transaction. Gateway swaps native BTC to and from tokens on 10 chains — Ethereum, Base, Arbitrum, BNB Chain, Avalanche, Polygon, Unichain, HyperEVM, Tron and Robinhood Chain — and routes tokens across 13 chains in total, including BOB and Plasma ([Supported routes](https://docs.gobob.xyz/gateway/supported-routes)). Direct CEX deposits and hardware wallet support.
+For Users: 1-click native BTC swaps, staking, DeFi deposits, and vaults - all accessible in a single transaction. BOB Gateway supports 13 chains. You can swap native BTC to and from tokens on 10 of them (Ethereum, Base, Arbitrum, BNB Chain, Avalanche, Polygon, Unichain, HyperEVM, Tron and Robinhood Chain); BOB and Plasma support token-to-token swaps ([Supported routes](https://docs.gobob.xyz/gateway/supported-routes)). Direct CEX deposits and hardware wallet support.
 
 For Developers: BOB Gateway API and SDK bring frictionless Bitcoin interoperability and native BTC access to dapps.
 
@@ -39,7 +39,7 @@ BOB is building the banking stack for Bitcoin. The hybrid chain is a ZK rollup o
 ### 1-click Swap & Earn
 
 - Best Bitcoin UX in the ecosystem - swap, stake, and earn with just 1 transaction
-- Multi-chain BTC DeFi: 1-click native BTC swaps to and from tokens on 10 chains, including Ethereum, Base, Arbitrum and BNB Chain ([Supported routes](https://docs.gobob.xyz/gateway/supported-routes))
+- Multi-chain BTC DeFi: BOB Gateway supports 13 chains, with 1-click native BTC swaps to and from tokens on 10 of them, including Ethereum, Base, Arbitrum and BNB Chain ([Supported routes](https://docs.gobob.xyz/gateway/supported-routes))
 - Direct CEX deposits and hardware wallet support via BOB Gateway API
 - Instant BTC swaps coming soon
 
