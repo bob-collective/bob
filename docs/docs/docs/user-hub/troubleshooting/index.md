@@ -1,3 +1,7 @@
+---
+description: "FAQ for BOB chain users: wallets, RPC endpoints, custody providers and common errors. For Gateway swap questions, see the Gateway FAQ."
+---
+
 # FAQ & Troubleshooting
 
 ## Do I need a new wallet for BOB?

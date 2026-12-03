@@ -1,6 +1,7 @@
 import { getLLMText, source } from '@/lib/source';
 
-export const revalidate = false;
+// Hourly: the Supported Routes section embeds the live route list.
+export const revalidate = 3600;
 
 export async function GET() {
   const scan = source.getPages().map(getLLMText);

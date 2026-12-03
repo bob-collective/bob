@@ -1,5 +1,6 @@
 ---
 sidebar_position: 1
+description: "Guides for BOB users: swapping native BTC with BOB Gateway, bridging to BOB, wallets and troubleshooting."
 ---
 
 # User Hub

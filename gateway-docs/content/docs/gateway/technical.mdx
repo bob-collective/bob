@@ -1,6 +1,6 @@
 ---
 title: "Deep Dive"
-description: "How BOB Gateway settles native BTC swaps — solver inventory, atomic release, and SPV-verified payouts"
+description: "How BOB Gateway settles native BTC swaps: solvers fill from their own inventory (no HTLC, no BitVM); token → BTC payouts are SPV-verified on-chain by a Bitcoin light client; BTC → token is protected by the signed quote and Gateway's BTC refund, and nothing is locked before the user pays."
 icon: Lightbulb
 ---
 ## Overview
