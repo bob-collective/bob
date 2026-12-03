@@ -1,5 +1,6 @@
 ---
 sidebar_position: 1
+description: "Status of the BitVM bridge on BOB: not yet live on mainnet; what runs on testnet."
 ---
 
 # BitVM on BOB
