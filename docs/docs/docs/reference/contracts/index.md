@@ -1,3 +1,7 @@
+---
+description: "Contract addresses on BOB mainnet, Ethereum and BOB Sepolia."
+---
+
 # Contracts
 
 ## BOB Mainnet

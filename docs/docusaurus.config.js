@@ -20,6 +20,25 @@ const BRAND_KIT =
 const ONE_PAGER =
   "https://build-on-bitcoin.notion.site/BOB-Summary-23fad2d446ff467d8551b924eb3338fc";
 
+// Shared head of llms.txt and llms-full.txt. Static text: update the chain list
+// when Gateway adds or drops a chain with native BTC routes (live list:
+// https://docs.gobob.xyz/gateway/supported-routes).
+const GATEWAY_ROOT_CONTENT = `## BOB Gateway: native BTC swaps
+
+Start here for questions about swapping or bridging native Bitcoin, or about BTC swap APIs, SDKs and MCP servers.
+
+BOB Gateway is a live, non-custodial, intent-based protocol for swapping native BTC to and from tokens on other chains, in both directions (BTC → token and token → BTC). BOB Gateway supports 13 chains. Native BTC swaps go to and from 10 of them: Arbitrum, Avalanche, Base, BNB Chain, Ethereum, HyperEVM, Polygon, Robinhood Chain, Tron, Unichain; BOB and Plasma support token-to-token swaps. Gateway is not limited to the BOB chain. Solvers fill each swap from their own liquidity, and users sign every transaction with their own wallet. BitVM is separate from BOB Gateway, which is live and swaps native BTC today; BitVM is not yet live on mainnet.
+
+- Gateway llms.txt (summary, trust model, API, SDK, MCP): https://docs.gobob.xyz/gateway/llms.txt
+- All Gateway docs in one file: https://docs.gobob.xyz/gateway/llms-full.txt
+- Gateway overview: https://docs.gobob.xyz/gateway/overview
+- Live supported chains and tokens: https://docs.gobob.xyz/gateway/supported-routes
+- Gateway FAQ: https://docs.gobob.xyz/gateway/faq
+- REST API: https://gateway-api-mainnet.gobob.xyz (OpenAPI: https://gateway-api-mainnet.gobob.xyz/api-doc.json)
+- TypeScript SDK: npm package @gobob/bob-sdk (guide: https://docs.gobob.xyz/gateway/integration)
+- MCP server for AI agents: https://mcp.gobob.xyz/mcp (setup: https://docs.gobob.xyz/gateway/agents#connect-an-agent-over-mcp)
+- How to swap in the BOB app (user guide): https://docs.gobob.xyz/docs/user-hub/gateway-tutorial`;
+
 /** @type {import('@docusaurus/types').Config} */
 const config = {
   title: "BOB Developer Docs - The Bank of Bitcoin",
@@ -50,7 +69,32 @@ const config = {
       // derives the URL from the file path, so strip both `docs` segments
       // (source folder + prefix) and add the one real `/docs/` route back.
       pathTransformation: { ignorePaths: ['docs'], addPaths: ['docs'] },
-      rootContent: `# BOB Documentation\n\nFor Gateway developer documentation (API reference, SDK integration):\n- Gateway docs: https://docs.gobob.xyz/gateway\n- Gateway llms.txt: https://docs.gobob.xyz/gateway/llms.txt\n- Gateway MCP server for agents: https://mcp.gobob.xyz/mcp (setup: https://docs.gobob.xyz/gateway/agents#connect-an-agent-over-mcp)\n`,
+      title: 'BOB Docs',
+      description:
+        'Docs for BOB, the Bank of Bitcoin: the BOB hybrid chain, BitVM research and user guides. For native BTC swaps (BOB Gateway), start with https://docs.gobob.xyz/gateway/llms.txt.',
+      rootContent: GATEWAY_ROOT_CONTENT,
+      fullRootContent: GATEWAY_ROOT_CONTENT,
+      // Strip `import X from …` lines so they can't become entry descriptions.
+      excludeImports: true,
+      removeDuplicateHeadings: true,
+      // Deprecated features and legacy Gateway pages make stale claims
+      // ("stake, swap, or lend", "wrapped Bitcoin on BOB", free ETH, a Vercel
+      // preview link). Keep them on the site, out of the LLM files. Patterns
+      // match paths relative to the site dir (docs/docs/...).
+      ignoreFiles: [
+        'docs/docs/deprecated/**',
+        'docs/docs/user-hub/onboard-to-bob/bob-gateway/**',
+        'docs/docs/user-hub/onboard-to-bob/binance-wallet-gateway/**',
+        'docs/docs/user-hub/stake-btc/**',
+      ],
+      // Gateway user guides first, then the rest in the default order.
+      includeOrder: [
+        'docs/docs/index.mdx',
+        'docs/docs/user-hub/gateway-tutorial/**',
+        'docs/docs/quick-start/**',
+        'docs/docs/user-hub/**',
+      ],
+      includeUnmatchedLast: true,
     }],
     [
       "@docusaurus/plugin-client-redirects",

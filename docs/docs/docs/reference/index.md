@@ -1,5 +1,6 @@
 ---
 sidebar_position: 1
+description: "Network details, audits, contract addresses, token registry, bug bounty and research for BOB."
 ---
 
 # Reference

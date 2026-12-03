@@ -1,6 +1,7 @@
 ---
 sidebar_position: 3
 sidebar_label: Audits
+description: Security audit reports for BOB's rollup contracts, BOB Gateway, the Bitcoin light relay and other BOB contracts, with links to every report.
 ---
 
 # Audits
