@@ -1,6 +1,7 @@
 import { source } from '@/lib/source';
 import { appName, links, siteUrl } from '@/lib/shared';
-import { chainsSentence, getRouteData } from '@/lib/routes';
+import { getRouteData } from '@/lib/routes';
+import { chainsSentence } from '@/lib/routes-core';
 import { llms } from 'fumadocs-core/source';
 
 // Hourly: the chain list in the header comes from the live routes API, or from
