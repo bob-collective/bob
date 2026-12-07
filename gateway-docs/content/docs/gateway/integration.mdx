@@ -168,6 +168,7 @@ const quote = await gatewaySDK.getQuote({
 
 ```typescript
 // Destination addresses and tokens on Tron are Base58, not 0x-hex.
+const tronRecipient = 'TYourTronWalletAddress'; // The user's Tron wallet address (Base58)
 const quote = await gatewaySDK.getQuote({
   fromChain: 'bitcoin',
   fromToken: '0x0000000000000000000000000000000000000000',
@@ -175,7 +176,7 @@ const quote = await gatewaySDK.getQuote({
   refundAddress: 'bc1qafk4yhqvj4wep57m62dgrmutldusqde8adh20d', // Bitcoin source-chain refund
   toChain: 'tron',
   toToken: 'TR7NHqjeKQxGTCi8q8ZY4pL8otSzgjLj6t', // USDT on Tron (Base58)
-  toUserAddress: 'T...', // Base58 wallet address
+  toUserAddress: tronRecipient,
   amount: parseBtc("0.1"),
 });
 ```
@@ -266,7 +267,7 @@ if ('onramp' in quote) {
 ```
 
 <Callout type="idea">
-You don't need to handle all quote types — the response type matches your `fromChain`/`toChain` parameters: `fromChain: 'bitcoin'` returns an `onramp` quote, `toChain: 'bitcoin'` returns an `offramp` quote, and a token-to-token pair (including to Tron) returns a `tokenSwap` quote.
+You don't need to handle all quote types — for supported pairs, the response type matches your `fromChain`/`toChain` parameters: `fromChain: 'bitcoin'` returns an `onramp` quote, `toChain: 'bitcoin'` returns an `offramp` quote, and a token-to-token pair returns a `tokenSwap` quote.
 </Callout>
 
 ## Execute the Quote

@@ -28,7 +28,7 @@ You don't always need a Bitcoin wallet connection. Where BTC is the asset you re
 
 ## How long it takes
 
-Swaps from BTC typically complete in about 10 minutes, most of it waiting for the first Bitcoin confirmation. When Bitcoin blocks are slow, a swap can take 30 minutes or more. Every quote includes an estimated time; for swaps to BTC, use that estimate. Swaps between EVM chains usually settle within a couple of minutes.
+Swaps from BTC typically complete in about 10 minutes, most of it waiting for the first Bitcoin confirmation. When Bitcoin blocks are slow, a swap can take 30 minutes or more. Quotes show an estimated time when provided; for swaps to BTC, use that estimate. Swaps between EVM chains usually settle within a couple of minutes.
 
 ## Need help with an order?
 

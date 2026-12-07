@@ -680,7 +680,7 @@
               "type": "string"
             },
             "style": "form",
-            "example": "bob"
+            "example": "base"
           },
           {
             "name": "sender",
@@ -724,7 +724,7 @@
               "type": "string"
             },
             "style": "form",
-            "example": "0x0555E30da8f98308EdB960aa94C0Db47230d2B9c"
+            "example": "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913"
           },
           {
             "name": "amount",
@@ -735,7 +735,7 @@
               "type": "string"
             },
             "style": "form",
-            "example": "100000"
+            "example": "1000000"
           },
           {
             "name": "slippage",
