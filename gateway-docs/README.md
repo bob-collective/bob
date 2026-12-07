@@ -30,9 +30,19 @@ Sidebar order and grouping come from the `meta.json` files. The sidebar and
 sitemap target V4. V3 is built and reachable by URL for existing integrations.
 V1 and V2 have been removed from the spec and no longer generate pages.
 
-`content/docs/gateway/supported-routes.mdx` renders a live table of routes
-fetched from the Gateway API at runtime; the component behind it is
-`src/components/supported-routes.tsx`.
+`content/docs/gateway/supported-routes.mdx` renders the route table on the
+server, so the HTML, `/gateway/llms-full.txt` and the page's `.md` copy all
+contain every route; the component behind it is
+`src/components/supported-routes.tsx` and the data comes from `src/lib/routes.ts`.
+It uses the live `GET /v4/get-routes` (revalidated hourly) and falls back to the
+committed `src/data/routes-snapshot.json` when the API can't be reached; the
+API blocks some hosting providers' servers, including Vercel's. The pages say
+which source and date they show. Refresh the snapshot from a machine that can
+reach the API, and commit it:
+
+```shell
+pnpm routes:snapshot
+```
 
 ## API reference
 

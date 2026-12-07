@@ -1,11 +1,19 @@
 // Server-side route data for the docs: the Supported Routes page, llms.txt,
 // llms-full.txt and the per-page Markdown all read from here, so crawlers and
-// LLMs see the same live list a browser does.
+// LLMs get the route list in the HTML and Markdown, not only in the browser.
+//
+// The live API blocks some hosting providers' servers (including Vercel's), so
+// when it can't be reached the docs render `src/data/routes-snapshot.json`,
+// labeled with its date. Refresh it with `pnpm routes:snapshot` and commit it.
+import snapshot from '@/data/routes-snapshot.json';
 
 const ROUTES_API = 'https://gateway-api-mainnet.gobob.xyz/v4/get-routes';
 const TOKENLIST_URL =
   'https://raw.githubusercontent.com/bob-collective/tokenlist/main/tokenlist.json';
 const REVALIDATE_SECONDS = 3600;
+const ROUTES_TIMEOUT_MS = 10_000;
+// Token symbols are display-only, so a slow token list must not hold up the routes.
+const TOKENLIST_TIMEOUT_MS = 3_000;
 export const ZERO_ADDRESS = '0x0000000000000000000000000000000000000000';
 
 const CHAIN_IDS: Record<string, number> = {
@@ -93,6 +101,8 @@ export interface RouteData {
   /** Every chain except Bitcoin: chains with BTC routes first, then by label. */
   chains: ChainSummary[];
   btcRouteCount: number;
+  /** `live`: fetched from the API; `snapshot`: the committed snapshot, taken at `generatedAt`. */
+  source: 'live' | 'snapshot';
   generatedAt: Date;
   symbol: (chain: string, address: string) => string;
 }
@@ -116,10 +126,6 @@ export const chainBtcLabel = (chain: ChainSummary) => {
     : 'Yes (see directions per token)';
 };
 
-/** Static chain summary for when the live route data can't be fetched. */
-export const STATIC_CHAINS_SENTENCE =
-  'BOB Gateway supports 13 chains. Native BTC swaps go to and from 10 of them: Arbitrum, Avalanche, Base, BNB Chain, Ethereum, HyperEVM, Polygon, Robinhood Chain, Tron, Unichain; BOB and Plasma support token-to-token swaps.';
-
 /**
  * "BOB Gateway supports 13 chains. Native BTC swaps go to and from 10 of them: …;
  * BOB and Plasma support token-to-token swaps."
@@ -133,23 +139,27 @@ export function chainsSentence({ chains }: RouteData): string {
   }.`;
 }
 
-async function fetchJson(url: string): Promise<unknown> {
-  // Throws on failure; callers go through `tryGetRouteData`, which falls back to
-  // static text, so an unreachable API never fails the build or a request.
-  const res = await fetch(url, { next: { revalidate: REVALIDATE_SECONDS } });
+async function fetchJson(url: string, timeoutMs: number): Promise<unknown> {
+  const res = await fetch(url, { next: { revalidate: REVALIDATE_SECONDS }, signal: AbortSignal.timeout(timeoutMs) });
   if (!res.ok) throw new Error(`${url}: HTTP ${res.status}`);
   return res.json();
 }
 
-export async function getRouteData(): Promise<RouteData> {
-  const [routes, tokenList] = await Promise.all([fetchJson(ROUTES_API), fetchJson(TOKENLIST_URL)]);
-  if (!Array.isArray(routes)) throw new Error(`${ROUTES_API}: expected an array of routes`);
+const isRoute = (r: unknown): r is Route =>
+  typeof r === 'object' &&
+  r !== null &&
+  ['srcChain', 'srcToken', 'dstChain', 'dstToken'].every((f) => typeof (r as Record<string, unknown>)[f] === 'string');
 
+const warn = (what: string, error: unknown) =>
+  console.warn(`Gateway ${what} unavailable: ${error instanceof Error ? error.message : String(error)}`);
+
+function buildRouteData(
+  routes: Route[],
+  tokens: TokenListEntry[],
+  source: RouteData['source'],
+  generatedAt: Date,
+): RouteData {
   const symbols = new Map<string, string>();
-  const tokens: TokenListEntry[] =
-    tokenList && typeof tokenList === 'object' && 'tokens' in tokenList && Array.isArray(tokenList.tokens)
-      ? tokenList.tokens
-      : [];
   for (const token of tokens) {
     if (token.address) symbols.set(`${token.chainId}:${token.address.toLowerCase()}`, token.symbol);
   }
@@ -166,7 +176,7 @@ export async function getRouteData(): Promise<RouteData> {
   const chainIds = new Set<string>();
   const tokenRoutes: Route[] = [];
   let btcRouteCount = 0;
-  for (const route of routes as Route[]) {
+  for (const route of routes) {
     chainIds.add(route.srcChain);
     chainIds.add(route.dstChain);
     const fromBtc = route.srcChain === 'bitcoin';
@@ -178,13 +188,13 @@ export async function getRouteData(): Promise<RouteData> {
     const [chain, address] = fromBtc ? [route.dstChain, route.dstToken] : [route.srcChain, route.srcToken];
     if (chain === 'bitcoin') continue;
     btcRouteCount++;
-    const tokens = btcTokens.get(chain) ?? new Map<string, BtcToken>();
+    const chainTokens = btcTokens.get(chain) ?? new Map<string, BtcToken>();
     const key = address.toLowerCase();
-    const token = tokens.get(key) ?? { address, symbol: symbol(chain, address), fromBtc: false, toBtc: false };
+    const token = chainTokens.get(key) ?? { address, symbol: symbol(chain, address), fromBtc: false, toBtc: false };
     token.fromBtc ||= fromBtc;
     token.toBtc ||= toBtc;
-    tokens.set(key, token);
-    btcTokens.set(chain, tokens);
+    chainTokens.set(key, token);
+    btcTokens.set(chain, chainTokens);
   }
 
   const chains = [...chainIds]
@@ -199,20 +209,46 @@ export async function getRouteData(): Promise<RouteData> {
         Number(b.btcTokens.length > 0) - Number(a.btcTokens.length > 0) || byText(a.label, b.label),
     );
 
-  return { routes: routes as Route[], tokenRoutes, chains, btcRouteCount, generatedAt: new Date(), symbol };
+  return { routes, tokenRoutes, chains, btcRouteCount, source, generatedAt, symbol };
 }
 
 /**
- * `getRouteData`, or `null` when the API or token list can't be fetched (the API
- * blocks some hosting providers' servers). Callers render static fallback text.
+ * The live route list, or the committed snapshot when the API can't be reached.
+ * Token symbols come from the token list when it answers in time, else from the
+ * snapshot's copy; a token with no known symbol shows its address.
  */
-export async function tryGetRouteData(): Promise<RouteData | null> {
-  try {
-    return await getRouteData();
-  } catch (error) {
-    console.warn(`Gateway route data unavailable: ${error instanceof Error ? error.message : String(error)}`);
-    return null;
+export async function getRouteData(): Promise<RouteData> {
+  const [routes, tokenList] = await Promise.allSettled([
+    fetchJson(ROUTES_API, ROUTES_TIMEOUT_MS),
+    fetchJson(TOKENLIST_URL, TOKENLIST_TIMEOUT_MS),
+  ]);
+
+  let tokens: TokenListEntry[] = snapshot.tokens;
+  if (
+    tokenList.status === 'fulfilled' &&
+    tokenList.value &&
+    typeof tokenList.value === 'object' &&
+    'tokens' in tokenList.value &&
+    Array.isArray(tokenList.value.tokens)
+  ) {
+    tokens = tokenList.value.tokens;
+  } else if (tokenList.status === 'rejected') {
+    warn('token list', tokenList.reason);
   }
+
+  if (routes.status === 'fulfilled' && Array.isArray(routes.value) && routes.value.every(isRoute)) {
+    return buildRouteData(routes.value, tokens, 'live', new Date());
+  }
+  warn('routes API', routes.status === 'rejected' ? routes.reason : `${ROUTES_API}: unexpected response`);
+  return buildRouteData(snapshot.routes, tokens, 'snapshot', new Date(snapshot.generatedAt));
+}
+
+/** "Live data from `GET …`, generated 2026-12-07" or "Snapshot of `GET …` from 2026-12-07". */
+export function dataLabel({ source, generatedAt }: RouteData): string {
+  const date = generatedAt.toISOString().slice(0, 10);
+  return source === 'live'
+    ? `Live data from \`GET ${ROUTES_API}\`, generated ${date}.`
+    : `Snapshot of \`GET ${ROUTES_API}\` from ${date}; the docs server couldn't reach the API just now.`;
 }
 
 /** Token-to-token routes leaving `chain`, as display rows sorted for reading. */
@@ -222,8 +258,11 @@ export function tokenRouteRows(data: RouteData, chain: string) {
     .filter((r) => r.srcChain === chain)
     .map((r) => ({
       src: symbol(r.srcChain, r.srcToken),
+      srcAddress: r.srcToken,
+      dstChain: r.dstChain,
       dst: chainLabel(r.dstChain),
       dstToken: symbol(r.dstChain, r.dstToken),
+      dstAddress: r.dstToken,
     }))
     .sort((a, b) => byText(a.dst, b.dst) || byText(a.src, b.src) || byText(a.dstToken, b.dstToken));
 }
@@ -234,7 +273,7 @@ export function routesMarkdown(data: RouteData): string {
   const lines: string[] = [];
 
   lines.push(
-    `_Live data from \`GET ${ROUTES_API}\`, generated ${data.generatedAt.toISOString().slice(0, 10)}. ${chainsSentence(data)} ${routes.length} routes in total (${btcRouteCount} involve native BTC). Call the endpoint, \`getRoutes()\` in the SDK or the MCP \`get_routes\` tool for the current list._`,
+    `_${dataLabel(data)} ${chainsSentence(data)} ${routes.length} routes in total (${btcRouteCount} involve native BTC). Call the endpoint, \`getRoutes()\` in the SDK or the MCP \`get_routes\` tool for the current list._`,
     '',
     '## Chains',
     '',
@@ -271,8 +310,16 @@ export function routesMarkdown(data: RouteData): string {
   for (const chain of chains) {
     const rows = tokenRouteRows(data, chain.id);
     if (rows.length === 0) continue;
-    lines.push('', `### From ${chain.label}`, '', '| Source token | Destination chain | Destination token |', '|---|---|---|');
-    for (const row of rows) lines.push(`| ${row.src} | ${row.dst} | ${row.dstToken} |`);
+    lines.push(
+      '',
+      `### From ${chain.label}`,
+      '',
+      '| Source token | Source address | Destination chain | Destination token | Destination address |',
+      '|---|---|---|---|---|',
+    );
+    for (const row of rows) {
+      lines.push(`| ${row.src} | \`${row.srcAddress}\` | ${row.dst} | ${row.dstToken} | \`${row.dstAddress}\` |`);
+    }
   }
 
   return `${lines.join('\n')}\n`;

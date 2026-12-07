@@ -4,10 +4,9 @@ import {
   chainBtcLabel,
   chainsSentence,
   directionLabel,
+  getRouteData,
   tokenRouteRows,
-  tryGetRouteData,
 } from '@/lib/routes';
-import { SupportedRoutesClient } from './supported-routes-client';
 
 const truncate = (address: string) => `${address.slice(0, 6)}…${address.slice(-4)}`;
 
@@ -22,20 +21,28 @@ function AddressCell({ chain, address }: { chain: string; address: string }) {
 }
 
 /**
- * Renders the live route list on the server (revalidated hourly), so the HTML
- * that crawlers and LLMs fetch contains every chain and token. If the server
- * can't reach the API, browsers fetch the list client-side instead.
+ * Renders the route list on the server (revalidated hourly), so the HTML that
+ * crawlers and LLMs fetch contains every chain and token: live from the API, or
+ * the committed snapshot when the server can't reach it.
  */
 export async function SupportedRoutes() {
-  const data = await tryGetRouteData();
-  if (!data) return <SupportedRoutesClient />;
-  const { routes, chains, btcRouteCount } = data;
+  const data = await getRouteData();
+  const { routes, chains, btcRouteCount, source, generatedAt } = data;
 
   return (
     <div>
       <p>
         {chainsSentence(data)} {routes.length} routes in total ({btcRouteCount} involve native BTC),
-        from <code>GET /v4/get-routes</code>. Updated hourly.
+        {source === 'live' ? (
+          <>
+            {' '}from <code>GET /v4/get-routes</code>. Updated hourly.
+          </>
+        ) : (
+          <>
+            {' '}from a snapshot of <code>GET /v4/get-routes</code> taken{' '}
+            {generatedAt.toISOString().slice(0, 10)}. Call the endpoint for the current list.
+          </>
+        )}
       </p>
 
       <h2>Chains</h2>
@@ -111,16 +118,24 @@ export async function SupportedRoutes() {
               <thead>
                 <tr>
                   <th>Source token</th>
+                  <th>Source address</th>
                   <th>Destination chain</th>
                   <th>Destination token</th>
+                  <th>Destination address</th>
                 </tr>
               </thead>
               <tbody>
                 {rows.map((r, i) => (
                   <tr key={i}>
                     <td>{r.src}</td>
+                    <td>
+                      <AddressCell chain={c.id} address={r.srcAddress} />
+                    </td>
                     <td>{r.dst}</td>
                     <td>{r.dstToken}</td>
+                    <td>
+                      <AddressCell chain={r.dstChain} address={r.dstAddress} />
+                    </td>
                   </tr>
                 ))}
               </tbody>

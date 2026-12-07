@@ -1,10 +1,10 @@
 import { source } from '@/lib/source';
 import { appName, links, siteUrl } from '@/lib/shared';
-import { STATIC_CHAINS_SENTENCE, chainsSentence, tryGetRouteData } from '@/lib/routes';
+import { chainsSentence, getRouteData } from '@/lib/routes';
 import { llms } from 'fumadocs-core/source';
 
-// Hourly: the chain list in the header comes from the live routes API (static
-// fallback when the API is unreachable).
+// Hourly: the chain list in the header comes from the live routes API, or from
+// the committed snapshot when the API is unreachable.
 export const revalidate = 3600;
 
 const apiBase = 'https://gateway-api-mainnet.gobob.xyz';
@@ -19,9 +19,9 @@ export async function GET() {
     .getPageTree()
     .children.map((node) => indexNode(node).replaceAll('](/', `](${siteUrl}/`));
 
-  const data = await tryGetRouteData();
-  const chainsLabel = data ? `Chains (live, ${data.generatedAt.toISOString().slice(0, 10)})` : 'Chains';
-  const chains = data ? chainsSentence(data) : STATIC_CHAINS_SENTENCE;
+  const data = await getRouteData();
+  const chainsLabel = `Chains (${data.source === 'live' ? 'live' : 'snapshot'}, ${data.generatedAt.toISOString().slice(0, 10)})`;
+  const chains = chainsSentence(data);
 
   return new Response(
     [
@@ -35,13 +35,13 @@ export async function GET() {
       `- **${chainsLabel}:** ${chains} Every chain and token: [Supported Routes](${doc('/gateway/supported-routes')}).`,
       '- **Assets:** stablecoins (USDT, USDC, USD₮0, DAI, EURC, PYUSD, RLUSD, USD1, JPYC, USDG), native gas tokens (ETH, BNB, AVAX, POL), wrapped BTC (WBTC, cbBTC, tBTC, LBTC, SolvBTC, BTCB), tokenized gold (XAUt, XAUt0, PAXG), LINK, and tokenized stocks and ETFs on Robinhood Chain (not available to U.S. persons or in some other jurisdictions).',
       `- **Not a wrapped-BTC bridge, not BOB-only, not BitVM.** Gateway swaps BTC for the asset the user picks. It does not mint its own BTC wrapper, it is not limited to the BOB chain, and its settlement does not use BitVM. BitVM is separate from BOB Gateway, which is live and swaps native BTC today ([BitVM docs](${doc('/docs/bitvm')})).`,
-      `- **How a swap works (intents + RFQ):** the app or agent requests a quote. A solver prices it against live markets, and the API returns a signed quote, valid for one minute, with the guaranteed minimum output and a full fee breakdown. The user signs one transaction. Solvers fill from their own inventory: BTC in a Bitcoin wallet and USDT on Ethereum. Other chains and tokens are reached by swapping or bridging through third-party providers. Nothing is pooled. ([Deep Dive](${doc('/gateway/technical')}))`,
+      `- **How a swap works (intents + RFQ):** the app or agent requests a quote. A solver prices it against live markets, and the API returns the output amount with a full fee breakdown. A BTC → token quote is also signed and must be turned into an order within one minute. The user signs with their own wallet: one Bitcoin transaction for BTC → token; for token → BTC and token swaps, the swap transaction, plus an ERC-20 approval first when the allowance is too low (USDT on Ethereum may need its allowance reset to zero before a new approval). Solvers fill from their own inventory: BTC in a Bitcoin wallet and USDT on Ethereum. Other chains and tokens are reached by swapping or bridging through third-party providers. Nothing is pooled. ([Deep Dive](${doc('/gateway/technical')}))`,
       '- **Trust model, by direction:**',
       "  - Token → BTC: the user's USDT is escrowed in the offramp registry (`GatewayOfframpRegistryV7`) and released to the solver only against an SPV proof of the Bitcoin payout, verified on-chain by a Bitcoin light client.",
-      "  - BTC → token: nothing is locked before the user pays. The user sends BTC to a deposit address in the solver's Bitcoin wallet; after confirmation, the solver releases the output in one all-or-nothing transaction. This direction is not SPV-verified: the user is protected by the signed quote and by Gateway's BTC refund.",
+      `  - BTC → token: nothing is locked before the user pays. The user sends BTC to a deposit address in the solver's Bitcoin wallet; after confirmation, the solver releases the output in one Ethereum transaction, in which the payout and any onward swap or bridge call succeed or revert together. For other chains, the bridge then delivers on the destination chain; if it can't, Gateway refunds the user ([Refunds](${doc('/gateway/refunds')})). This direction is not SPV-verified: the signed quote authenticates the terms, and Gateway operates the BTC refund.`,
       `- **Refunds:** Gateway settles every refund itself; there is no refund transaction for users or integrators to submit. BTC → token: retries for up to an hour, then BTC back to the order's refund address, minus the Bitcoin miner fee; every withheld fee is returned. Token → BTC: the escrowed USDT is released to the solver only against an SPV proof of the Bitcoin payout; if the payout never happens, Gateway refunds the full escrowed amount after the on-chain refund delay (12 hours to 7 days). ([Refunds](${doc('/gateway/refunds')}))`,
       `- **Fees:** quote-first. There is no protocol markup today, and the solver spread is priced into the rate. Integrators can add an affiliate fee in basis points, and apps and wallets that integrate Gateway may add their own fee on top. Destination gas is deducted from the output, so users need no gas token on the destination chain. The user's wallet pays the source-chain network fee. ([Fees](${doc('/gateway/fees')}))`,
-      "- **Speed:** swaps from BTC typically complete in about 10 minutes, most of it waiting for the first Bitcoin confirmation. Slow blocks can push this past 30 minutes. For token → BTC, use the quote's `estimatedTimeInSecs`; every quote includes it. EVM-to-EVM swaps usually settle within a couple of minutes.",
+      "- **Speed:** swaps from BTC typically complete in about 10 minutes, most of it waiting for the first Bitcoin confirmation. Slow blocks can push this past 30 minutes. For token → BTC, use the quote's `estimatedTimeInSecs` when it is provided (the field is optional). EVM-to-EVM swaps usually settle within a couple of minutes.",
       `- **Status and security:** live on Bitcoin and EVM mainnets. BOB Gateway has been audited by Pashov and Common Prefix ([reports](${doc('/docs/reference/audits#bob-gateway')})). Every inbound and outbound address is screened with TRM Labs. No KYC. Unavailable in some jurisdictions, including the US and UK ([list](${doc('/gateway/faq#are-any-regions-blocked-from-using-gateway')})).`,
       `- **Where it runs:** the BOB app (${links.launchApp}), and integrators such as the Rango aggregator, which routes native BTC swaps through Gateway (https://www.gobob.xyz/en/blog/rango-integrates-bob-gateway).`,
       '',
