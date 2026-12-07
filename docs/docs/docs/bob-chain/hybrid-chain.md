@@ -123,7 +123,7 @@ This unique approach defaults to Ethereum for data availability while allowing u
 
 BOB launched as an Ethereum L2 built with the [OP stack](https://docs.optimism.io/) and has now upgraded to a hybrid ZK rollup with [Kailua](https://github.com/risc0/kailua). The network operates with native Ethereum bridge contracts and supports multiple third-party Bitcoin bridges, providing familiar UX, wallets, tokens, and dapps as other EVM chains like Ethereum, Arbitrum, and Base.
 
-BOB tracks Bitcoin's state with an onchain BTC light client, verifying block headers and accepting transaction inclusion proofs. **This enables smart contracts on BOB to trustlessly use Bitcoin state in real time**, powering applications like [BOB Gateway](/docs/user-hub/gateway-tutorial/) for cross-chain Bitcoin DeFi.
+BOB tracks Bitcoin's state with an onchain BTC light client, verifying block headers and accepting transaction inclusion proofs. **This enables smart contracts on BOB to trustlessly use Bitcoin state in real time.** [BOB Gateway](/docs/user-hub/gateway-tutorial/) does not use it for BTC deposits: its live SPV check runs on Ethereum and verifies token → BTC payouts.
 
 ### ⌛ Phase 2: Bitcoin "Soft" Finality
 

@@ -92,7 +92,7 @@ const config = {
           },
           {
             from: "/docs/user-hub/stake-btc",
-            to: "/docs/user-hub/gateway-tutorial",
+            to: "https://app.gobob.xyz/en/staking",
           },
           // PDF redirects
           {
