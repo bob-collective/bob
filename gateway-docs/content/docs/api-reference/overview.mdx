@@ -23,7 +23,7 @@ This reference targets `/v4`. See the [Migration Guide](/gateway/migration) to u
 - **No `ownerAddress` parameter** — V4 quote requests use `sender`, `recipient`, and `refundAddress`; remove `ownerAddress` from your requests.
 - **Optional slippage** — omit `slippage` from `GET /v4/get-quote` to let Gateway choose a suitable tolerance for the route. The quote reports the resolved value in basis points. Explicit values remain supported; V3 still requires the parameter. See the [recommendation example](/gateway/integration#request-a-slippage-recommendation).
 - **Onramp submission only** — `PATCH /v4/register-tx` accepts `{ "onramp": { "order_id": "...", "bitcoin_tx_hex": "..." } }`. Gateway validates, screens, and broadcasts the signed Bitcoin transaction. A txid alone is not accepted. Offramp and token-swap source transactions are indexed from the chain without registration.
-- **Shared response models** — V4 keeps V3's tagged EVM/Tron/Solana transaction data, paginated orders, settlement transfers, and optional USD values. Model names such as `GatewayCreateOrderV3` and `GatewayTokenAmountV2` still appear in the V4 specification.
+- **Shared response models** — V4 keeps V3's tagged EVM/Tron/Solana transaction data, paginated orders, settlement transfers, and optional USD values. Model names such as `GatewayCreateOrderV3` and `GatewayTokenAmountV2` still appear in the V4 specification. Gateway has no Solana routes today: the schema includes a Solana transaction type, but no Solana route is live.
 
 ## Authentication
 
@@ -69,13 +69,15 @@ Use this flow for Bitcoin↔chain swaps and cross-chain token swaps. Transaction
 
     Call `GET /v4/get-quote` with your swap parameters (amount, source/destination chains, tokens, etc.). The API returns a discriminated quote (`onramp`, `offramp`, or `tokenSwap`) with routing information, fees, and expected outputs.
 
-    ```bash
-    GET /v4/get-quote?srcChain=bitcoin&dstChain=bob&amount=10000000...
+    ```http
+    GET /v4/get-quote?srcChain=bitcoin&dstChain=base&srcToken=0x0000000000000000000000000000000000000000&dstToken=0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913&amount=1000000&recipient=<your EVM address on Base>
     ```
+
+    `recipient` is required: replace the placeholder with the user's own wallet address on the destination chain.
 
     If you don't know what slippage to set, omit `slippage` and read the recommendation from the returned variant's `slippage` field. To set your own tolerance, supply basis points, for example `slippage=300` for 3%. Review the resolved tolerance before passing the quote unchanged to `create-order`.
 
-    Addresses and token identifiers are `0x…` on EVM chains and Base58 on Tron/Solana. Pass `affiliates=0xAddr1:50,0xAddr2:25` to route a basis-point cut to one or more recipients on settlement, and supply `refundAddress` encoded for the source chain before creating an order. To execute a quote requested without it, request a fresh quote with the address included.
+    Addresses and token identifiers are `0x…` on EVM chains and Base58 on Tron. Pass `affiliates=0xAddr1:50,0xAddr2:25` to route a basis-point cut to one or more recipients on settlement, and supply `refundAddress` encoded for the source chain before creating an order. To execute a quote requested without it, request a fresh quote with the address included.
   </Step>
 
   <Step>

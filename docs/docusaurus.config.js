@@ -86,6 +86,14 @@ const config = {
             from: "/learn/user-guides/bob-pay",
             to: "/docs/deprecated/bob-pay",
           },
+          {
+            from: "/docs/user-hub/onboard-to-bob/bob-gateway",
+            to: "/docs/user-hub/gateway-tutorial/btc-to-evm",
+          },
+          {
+            from: "/docs/user-hub/stake-btc",
+            to: "https://app.gobob.xyz/en/earn",
+          },
           // PDF redirects
           {
             from: "/docs/reference/mica-whitepaper",

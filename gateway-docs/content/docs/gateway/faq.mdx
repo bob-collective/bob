@@ -8,29 +8,21 @@ icon: CircleQuestionMark
 ### What happens if my swap fails?
 No user is ever left with funds spent and nothing delivered.
 
-On a BTC-to-X swap, the destination payout is one atomic transaction, so there is no partial fill to unwind. If it can't land at the quoted terms — prices drifted while the Bitcoin deposit confirmed, or the destination swap or bridge won't go through — the solver re-quotes and retries with backoff for about an hour, then settles the order as a refund: BTC back to the Bitcoin `refundAddress`, which V4 requires before order creation. Older orders created without one can refund USDT to the order owner on Ethereum.
+On a BTC-to-X swap, the release on Ethereum (the payout plus any onward swap or bridge call) is one all-or-nothing transaction, so there is no partial fill to unwind. If it can't land at the quoted terms — prices drifted while the Bitcoin deposit confirmed, or the destination swap or bridge won't go through — the solver re-quotes and retries with backoff for about an hour, then settles the order as a refund: BTC back to the Bitcoin `refundAddress`, which V4 requires before order creation. Older orders created without one can refund USDT to the order owner on Ethereum. For other destination chains, an onward bridge then delivers the output. If that bridge sends the funds back to the solver instead of delivering them, the refund is sized against what actually came back, plus every withheld fee; see [Refunds after a partial recovery](/gateway/refunds#refunds-after-a-partial-recovery).
 
 On an X-to-BTC swap, the user's USDT stays escrowed in the offramp registry until an SPV proof of the Bitcoin payout is verified on-chain. If the payout never happens, Gateway refunds the escrow to the user once the on-chain refund delay has elapsed. Either way the funds can only go to the user or to a solver that proved it paid them. See [Refunds](/gateway/refunds) for details.
 
 ### Do I need Bitcoin wallet support?
 Yes, your frontend needs Bitcoin wallet integration. See the [wallet guide](/gateway/wallets) for implementation details.
 
-### Security considerations?
-- Use SafeERC20 for token transfers
-- Consider reentrancy protection
-- Ensure proper access controls
-- Test thoroughly on testnet
+### Is there a testnet?
+There is no public Gateway testnet (staging also runs on Bitcoin and EVM mainnets). Test with small mainnet amounts. Request a quote without creating an order to inspect fees and output, and keep `create_order` / `register_tx` behind user confirmation.
 
 ### How does affiliate fee monetization work?
-You earn a configurable basis-point fee on every swap linked to your affiliate address, paid out in USDT on Ethereum. See [Fees](/gateway/fees) for the model and the [affiliate integration guide](/gateway/integration#monetization-affiliate-fees) for code.
+You earn a configurable basis-point fee on every swap linked to your affiliate address. On BTC routes it is paid out in USDT on Ethereum; token swaps charge it on the source chain. See [Fees](/gateway/fees) for the model and the [affiliate integration guide](/gateway/integration#monetization-affiliate-fees) for code.
 
 ### How long do transactions take?
-Transaction time varies based on:
-- Bitcoin network confirmation time (typically 10-60 minutes)
-- Destination chain (cross-chain transactions take longer)
-- Current network congestion
-
-The quote response includes an `estimatedTimeInSecs` field with the expected duration.
+Swaps from BTC typically complete in about 10 minutes, most of it waiting for the first Bitcoin confirmation. When Bitcoin blocks are slow, a swap can take 30 minutes or more. Quotes include an estimated time (`estimatedTimeInSecs`) when provided; for swaps to BTC, use that estimate. Swaps between EVM chains usually settle within a couple of minutes.
 
 ### What happens if Bitcoin fees spike after I submit?
 For X-to-BTC transactions, the Bitcoin payout can be bumped to speed up confirmation if network fees increase. See [Refunds](/gateway/refunds).
@@ -39,10 +31,10 @@ For X-to-BTC transactions, the Bitcoin payout can be bumped to speed up confirma
 No. Once an order is created it either settles or is refunded — there is no cancel, and neither users nor integrators can trigger a refund themselves. Gateway settles refunds in both directions automatically; for X-to-BTC orders that happens after the escrow's on-chain refund delay. See [Refunds](/gateway/refunds).
 
 ### What chains are supported?
-Gateway supports Bitcoin and a growing set of EVM and non-EVM chains. See [Supported Routes](/gateway/supported-routes) for the current, live list.
+BOB Gateway supports 13 chains. You can swap native BTC to and from tokens on 10 of them: Arbitrum, Avalanche, Base, BNB Chain, Ethereum, HyperEVM, Polygon, Robinhood Chain, Tron and Unichain. BOB and Plasma support token-to-token swaps. See [Supported Routes](/gateway/supported-routes) for the current, live list.
 
 ### Is Gateway audited?
-Yes, BOB Gateway has been audited by Pashov and Common Prefix. The protocol uses atomic cross-chain swaps verified by an on-chain Bitcoin Light Client, making it trustless between users and market makers.
+Yes, BOB Gateway has been audited by Pashov and Common Prefix. For token → BTC swaps, the escrow releases only against an SPV proof of the Bitcoin payment, verified on-chain by a Bitcoin light client. BTC → token swaps are not SPV-verified: they are protected by the signed quote and Gateway's BTC refund; see the [Deep Dive](/gateway/technical).
 
 View audit reports: [docs.gobob.xyz/docs/reference/audits](https://docs.gobob.xyz/docs/reference/audits#bob-gateway)
 

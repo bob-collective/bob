@@ -13,7 +13,7 @@ The market opportunity is significant. BTC↔stablecoins is the single largest t
 
 BOB Gateway is a permissionless, intents- and RFQ-based protocol for native BTC swaps and 1-click BTCFi.
 
-It currently offers the best swaps rates for BTC↔stablecoin (USDT, USDC, UDS1, EURC & more), BTC↔wrapped BTC (wBTC, cbBTC, BTCB, tBTC & more), and BTC↔tokenized gold (XAUt & PAXG) for all the most popular trade sizes - helping drive higher conversion rates for integrators.
+It currently offers the best swaps rates for BTC↔stablecoin (USDT, USDC, USD1, EURC & more), BTC↔wrapped BTC (wBTC, cbBTC, BTCB, tBTC & more), and BTC↔tokenized gold (XAUt & PAXG) for all the most popular trade sizes - helping drive higher conversion rates for integrators.
 
 <Cards>
   <Card title="Integration Guide" icon="code" href="/gateway/integration">
@@ -51,7 +51,7 @@ It currently offers the best swaps rates for BTC↔stablecoin (USDT, USDC, UDS1,
   </Accordion>
 
   <Accordion icon="shield-halved" title="Non-Custodial">
-    Atomic cross-chain swaps and an on-chain Bitcoin Light Client mean neither your app nor BOB ever holds user funds. Solvers cannot claim Bitcoin without completing the swap. Users retain custody throughout.
+    Neither BOB nor your app ever holds users' keys, and users sign every transaction with their own wallet. For token → BTC, the user's tokens sit in an on-chain escrow that pays the solver only after a Bitcoin light client verifies an SPV proof of the BTC payment. For BTC → token, the user pays BTC to the solver's deposit address. The signed quote authenticates the terms, and Gateway operates the [refund](/gateway/refunds) if the output can't be delivered.
   </Accordion>
 
   <Accordion icon="download" title="Simple Integration">
@@ -71,9 +71,9 @@ It currently offers the best swaps rates for BTC↔stablecoin (USDT, USDC, UDS1,
 
   <Step>
 
-### Solver Locks Liquidity
+### Signed Quote
 
-    A solver locks the output asset in a smart contract, committing to complete the swap before the user sends any Bitcoin.
+    For BTC → token swaps, the API returns a quote signed by Gateway with the guaranteed minimum output, every fee, and, when provided, an estimated time. The signature is valid for one minute: that is the window to create the order, not to settle it. Token → BTC and token → token quotes are not signed.
   </Step>
 
   <Step>
@@ -85,16 +85,16 @@ It currently offers the best swaps rates for BTC↔stablecoin (USDT, USDC, UDS1,
 
   <Step>
 
-### On-Chain Verification
+### Settlement
 
-    BOB's Bitcoin Light Client verifies the transaction on-chain and triggers settlement.
+    BTC → token: after the deposit confirms, the solver releases the output on Ethereum in one all-or-nothing transaction. For other destination chains, an onward bridge then delivers the output; if it can't, Gateway [refunds](/gateway/refunds) the user. Token → BTC: the solver pays BTC, and the escrow releases only after an on-chain light client verifies that payment.
   </Step>
 
   <Step>
 
 ### Asset Delivery
 
-    The user receives the target asset on the destination chain. Average completion time: 5–10 minutes.
+    The user receives the target asset on the destination chain. Swaps from BTC typically complete in about 10 minutes, most of it waiting for the first Bitcoin confirmation. When Bitcoin blocks are slow, a swap can take 30 minutes or more. Quotes include an estimated time (`estimatedTimeInSecs`) when provided; for swaps to BTC, use that estimate. Swaps between EVM chains usually settle within a couple of minutes.
   </Step>
 </Steps>
 
@@ -113,16 +113,8 @@ It currently offers the best swaps rates for BTC↔stablecoin (USDT, USDC, UDS1,
     Offer wBTC and other Bitcoin wrapper on and off ramping via a single transaction.
   </Card>
 
-  <Card title="Staking Flows" icon="layer-group">
-    Let users move from native BTC into staked BTC LSTs and yield positions in one transaction.
-  </Card>
-
-  <Card title="Lending Integrations" icon="hand-holding-dollar">
-    Deposit native BTC directly into lending protocols without intermediate steps.
-  </Card>
-
-  <Card title="Custom BTC Workflows" icon="wand-magic-sparkles">
-    Build any BTC-native flow via the open API - from DeFi positions to bespoke routing logic.
+  <Card title="BTC ↔ BTC DeFi Tokens" icon="layer-group">
+    Swap native BTC into BTC DeFi tokens in one transaction, such as LBTC (Lombard) or SolvBTC on Ethereum, or SolvBTC on Avalanche. Gateway delivers the token to your wallet; staking or lending it is a separate step in the protocol's own app.
   </Card>
 </Cards>
 
