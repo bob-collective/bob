@@ -75,7 +75,7 @@ Use this flow for Bitcoin↔chain swaps and cross-chain token swaps. Transaction
 
     If you don't know what slippage to set, omit `slippage` and read the recommendation from the returned variant's `slippage` field. To set your own tolerance, supply basis points, for example `slippage=300` for 3%. Review the resolved tolerance before passing the quote unchanged to `create-order`.
 
-    Addresses and token identifiers are `0x…` on EVM chains and Base58 on Tron/Solana. Pass `affiliates=0xAddr1:50,0xAddr2:25` to route a basis-point cut to one or more recipients on settlement, and supply `refundAddress` encoded for the source chain before creating an order. To execute a quote requested without it, request a fresh quote with the address included.
+    Addresses and token identifiers are `0x…` on EVM chains and Base58 on Tron. Pass `affiliates=0xAddr1:50,0xAddr2:25` to route a basis-point cut to one or more recipients on settlement, and supply `refundAddress` encoded for the source chain before creating an order. To execute a quote requested without it, request a fresh quote with the address included.
   </Step>
 
   <Step>
