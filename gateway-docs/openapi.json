@@ -690,13 +690,12 @@
             "schema": {
               "type": "string"
             },
-            "style": "form",
-            "example": "bc1qyhc4uslh46axl553pq3mjclrt7dcgmlzxv0ktx"
+            "style": "form"
           },
           {
             "name": "recipient",
             "in": "query",
-            "description": "Address receiving the funds, encoded for the destination chain",
+            "description": "Address receiving the funds, encoded for the destination chain. For an executable quote, use the user's own destination address.",
             "required": true,
             "schema": {
               "type": "string"
@@ -756,19 +755,17 @@
             "schema": {
               "type": "string"
             },
-            "style": "form",
-            "example": "0xf39Fd6e51aad88F6F4ce6aB8827279cffFb92266:50,0x70997970C51812dc3A010C7d01b50e0d17dc79C8:25"
+            "style": "form"
           },
           {
             "name": "refundAddress",
             "in": "query",
-            "description": "Refund address, encoded for the source chain. Optional for a quote; create-order\nrejects a quote without one.",
+            "description": "Refund address, encoded for the source chain. Optional for a quote; create-order\nrejects a quote without one. For an executable quote, use the user's own refund address.",
             "required": false,
             "schema": {
               "type": "string"
             },
-            "style": "form",
-            "example": "bc1qyhc4uslh46axl553pq3mjclrt7dcgmlzxv0ktx"
+            "style": "form"
           }
         ],
         "responses": {

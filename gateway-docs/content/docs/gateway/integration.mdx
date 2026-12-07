@@ -113,14 +113,19 @@ Request a quote for the user's desired transaction:
 ```typescript
 import { parseBtc } from '@gobob/bob-sdk';
 
+// Replace with the user's own addresses; these placeholders are not valid addresses.
+const userBtcAddress = '<your BTC address>'; // Bitcoin address that sends the BTC
+const userBtcRefundAddress = '<your BTC refund address>'; // Bitcoin source-chain refund
+const userEvmAddress = '<your EVM address on Base>'; // Receives the USDC
+
 const quote = await gatewaySDK.getQuote({
   fromChain: 'bitcoin',
   fromToken: '0x0000000000000000000000000000000000000000',
-  fromUserAddress: 'bc1qafk4yhqvj4wep57m62dgrmutldusqde8adh20d',
-  refundAddress: 'bc1qafk4yhqvj4wep57m62dgrmutldusqde8adh20d', // Bitcoin source-chain refund
+  fromUserAddress: userBtcAddress,
+  refundAddress: userBtcRefundAddress,
   toChain: 'base',
   toToken: '0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913', // USDC on Base
-  toUserAddress: '0x2D2E86236a5bC1c8a5e5499C517E17Fb88Dbc18c',
+  toUserAddress: userEvmAddress,
   amount: parseBtc("0.1"), // 0.1 BTC
 });
 ```
@@ -130,14 +135,19 @@ const quote = await gatewaySDK.getQuote({
 <Tab value="With Affiliate Fees">
 
 ```typescript
+// Replace with the user's own addresses; these placeholders are not valid addresses.
+const userBtcAddress = '<your BTC address>'; // Bitcoin address that sends the BTC
+const userBtcRefundAddress = '<your BTC refund address>'; // Bitcoin source-chain refund
+const userEvmAddress = '<your EVM address on Base>'; // Receives the USDC
+
 const quote = await gatewaySDK.getQuote({
   fromChain: 'bitcoin',
   fromToken: '0x0000000000000000000000000000000000000000',
-  fromUserAddress: 'bc1qafk4yhqvj4wep57m62dgrmutldusqde8adh20d',
-  refundAddress: 'bc1qafk4yhqvj4wep57m62dgrmutldusqde8adh20d', // Bitcoin source-chain refund
+  fromUserAddress: userBtcAddress,
+  refundAddress: userBtcRefundAddress,
   toChain: 'base',
   toToken: '0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913', // USDC on Base
-  toUserAddress: '0x2D2E86236a5bC1c8a5e5499C517E17Fb88Dbc18c',
+  toUserAddress: userEvmAddress,
   amount: parseBtc("0.1"),
   // onramp/offramp accept multiple recipients; tokenSwap accepts exactly one
   affiliates: [{ address: '0xYourAddress', bps: 50 }], // 0.50% to one recipient
@@ -168,15 +178,19 @@ const quote = await gatewaySDK.getQuote({
 
 ```typescript
 // Destination addresses and tokens on Tron are Base58, not 0x-hex.
-const tronRecipient = 'TYourTronWalletAddress'; // The user's Tron wallet address (Base58)
+// Replace with the user's own addresses; these placeholders are not valid addresses.
+const userBtcAddress = '<your BTC address>'; // Bitcoin address that sends the BTC
+const userBtcRefundAddress = '<your BTC refund address>'; // Bitcoin source-chain refund
+const userTronAddress = '<your Tron address>'; // Receives the USDT (Base58)
+
 const quote = await gatewaySDK.getQuote({
   fromChain: 'bitcoin',
   fromToken: '0x0000000000000000000000000000000000000000',
-  fromUserAddress: 'bc1qafk4yhqvj4wep57m62dgrmutldusqde8adh20d',
-  refundAddress: 'bc1qafk4yhqvj4wep57m62dgrmutldusqde8adh20d', // Bitcoin source-chain refund
+  fromUserAddress: userBtcAddress,
+  refundAddress: userBtcRefundAddress,
   toChain: 'tron',
   toToken: 'TR7NHqjeKQxGTCi8q8ZY4pL8otSzgjLj6t', // USDT on Tron (Base58)
-  toUserAddress: tronRecipient,
+  toUserAddress: userTronAddress,
   amount: parseBtc("0.1"),
 });
 ```
@@ -201,12 +215,13 @@ Omit `maxSlippage` to request a quote with Gateway's recommended tolerance. You 
 import { GatewaySDK, getInnerQuote, parseBtc } from '@gobob/bob-sdk';
 
 const gateway = new GatewaySDK();
+const userEvmAddress = '<your EVM address on Base>'; // Replace with the user's own address
 const quote = await gateway.getQuote({
   fromChain: 'bitcoin',
   fromToken: '0x0000000000000000000000000000000000000000',
   toChain: 'base',
   toToken: '0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913', // USDC on Base
-  toUserAddress: '0x2D2E86236a5bC1c8a5e5499C517E17Fb88Dbc18c',
+  toUserAddress: userEvmAddress,
   amount: parseBtc('0.1'),
   // Omit maxSlippage to request Gateway's recommendation.
 });
@@ -223,7 +238,7 @@ curl --get 'https://gateway-api-mainnet.gobob.xyz/v4/get-quote' \
   --data-urlencode 'dstChain=base' \
   --data-urlencode 'srcToken=0x0000000000000000000000000000000000000000' \
   --data-urlencode 'dstToken=0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913' \
-  --data-urlencode 'recipient=0x2D2E86236a5bC1c8a5e5499C517E17Fb88Dbc18c' \
+  --data-urlencode 'recipient=<your EVM address on Base>' \
   --data-urlencode 'amount=10000000'
 ```
 

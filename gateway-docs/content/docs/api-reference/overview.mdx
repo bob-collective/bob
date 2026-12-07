@@ -70,8 +70,10 @@ Use this flow for Bitcoin↔chain swaps and cross-chain token swaps. Transaction
     Call `GET /v4/get-quote` with your swap parameters (amount, source/destination chains, tokens, etc.). The API returns a discriminated quote (`onramp`, `offramp`, or `tokenSwap`) with routing information, fees, and expected outputs.
 
     ```bash
-    GET /v4/get-quote?srcChain=bitcoin&dstChain=base&srcToken=0x0000000000000000000000000000000000000000&dstToken=0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913&amount=1000000&recipient=0x...
+    GET /v4/get-quote?srcChain=bitcoin&dstChain=base&srcToken=0x0000000000000000000000000000000000000000&dstToken=0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913&amount=1000000&recipient=<your EVM address on Base>
     ```
+
+    `recipient` is required: replace the placeholder with the user's own wallet address on the destination chain.
 
     If you don't know what slippage to set, omit `slippage` and read the recommendation from the returned variant's `slippage` field. To set your own tolerance, supply basis points, for example `slippage=300` for 3%. Review the resolved tolerance before passing the quote unchanged to `create-order`.
 
