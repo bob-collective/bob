@@ -1,6 +1,6 @@
 ---
 sidebar_position: 1
-description: BOB is the Bank of Bitcoin. Get started building in the BTCFi ecosystem where you can swap, save, earn and borrow - all on Bitcoin rails.
+description: "BOB in 30 seconds: the Bank of Bitcoin, the hybrid chain, and BOB Gateway for native BTC swaps in both directions."
 ---
 
 # What is BOB?

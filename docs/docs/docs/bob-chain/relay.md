@@ -1,5 +1,6 @@
 ---
 sidebar_position: 9
+description: "The on-chain Bitcoin light client (tBTC LightRelay) that lets smart contracts verify Bitcoin transactions and block headers with SPV proofs."
 ---
 
 # Bitcoin Light Client

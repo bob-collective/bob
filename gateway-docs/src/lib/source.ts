@@ -1,6 +1,7 @@
 import { loader } from 'fumadocs-core/source';
 import { lucideIconsPlugin } from 'fumadocs-core/source/lucide-icons';
 import { openapi } from './openapi';
+import { getRouteData, routesMarkdown } from './routes';
 import { docsContentRoute, docsImageRoute, docsRoute } from './shared';
 import { defineDocs } from 'fumadocs-mdx/macro';
 import { metaSchema, pageSchema } from 'fumadocs-core/source/schema';
@@ -43,8 +44,15 @@ export function getPageMarkdownUrl(page: (typeof source)['$inferPage']) {
   };
 }
 
+// Pages that embed a React component the Markdown outputs can't render get
+// the component's content as Markdown instead.
+const SUPPORTED_ROUTES_TAG = '<SupportedRoutes />';
+
 export async function getLLMText(page: (typeof source)['$inferPage']) {
-  const processed = await page.data.getText('processed');
+  let processed = await page.data.getText('processed');
+  if (processed.includes(SUPPORTED_ROUTES_TAG)) {
+    processed = processed.replace(SUPPORTED_ROUTES_TAG, routesMarkdown(await getRouteData()));
+  }
 
   return `# ${page.data.title} (${page.url})
 

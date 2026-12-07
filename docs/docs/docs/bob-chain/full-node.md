@@ -1,6 +1,7 @@
 ---
 sidebar_position: 11
 sidebar_label: Run a Full Node
+description: "Hardware requirements and steps to run a BOB full node or archive node."
 ---
 
 # Run a Full Node

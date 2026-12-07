@@ -1,6 +1,7 @@
 ---
 sidebar_position: 8
 sidebar_label: Governance
+description: "Where to find BOB governance information and the list of whitelisted delegates."
 ---
 
 # Governance: Whitelisted Delegates

@@ -1,5 +1,6 @@
 ---
 sidebar_position: 99
+description: "Papers, articles and talks about BitVM, BitVM2 and BitVM3."
 ---
 
 # Resources

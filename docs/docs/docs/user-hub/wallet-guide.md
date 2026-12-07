@@ -1,5 +1,6 @@
 ---
 sidebar_position: 3
+description: "EVM wallets that work with BOB mainnet, and how to add the network."
 ---
 import AddToWallet from '@site/src/components/AddToWallet';
 import AddBobToken from '@site/src/components/AddBobToken';
