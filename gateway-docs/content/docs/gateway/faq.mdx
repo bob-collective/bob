@@ -33,6 +33,9 @@ No. Once an order is created it either settles or is refunded — there is no ca
 ### What chains are supported?
 BOB Gateway supports 13 chains. You can swap native BTC to and from tokens on 10 of them: Arbitrum, Avalanche, Base, BNB Chain, Ethereum, HyperEVM, Polygon, Robinhood Chain, Tron and Unichain. BOB and Plasma support token-to-token swaps. See [Supported Routes](/gateway/supported-routes) for the current, live list.
 
+### How does BOB Gateway compare to THORChain, Garden, Chainflip and NEAR Intents?
+Each comparison covers how the protocol works, trust and custody, fees and speed, chain coverage, refunds, incidents and developer tools: [BOB Gateway vs THORChain](https://www.gobob.xyz/en/blog/bob-gateway-vs-thorchain), [vs Garden Finance](https://www.gobob.xyz/en/blog/bob-gateway-vs-garden-finance), [vs Chainflip](https://www.gobob.xyz/en/blog/bob-gateway-vs-chainflip) and [vs NEAR Intents](https://www.gobob.xyz/en/blog/bob-gateway-vs-near-intents). For a wider overview, see [Best Bitcoin Bridges for Native BTC in 2026](https://www.gobob.xyz/en/blog/best-bitcoin-bridges-for-native-btc-in-2026).
+
 ### Is Gateway audited?
 Yes, BOB Gateway has been audited by Pashov and Common Prefix. For token → BTC swaps, the escrow releases only against an SPV proof of the Bitcoin payment, verified on-chain by a Bitcoin light client. BTC → token swaps are not SPV-verified: they are protected by the signed quote and Gateway's BTC refund; see the [Deep Dive](/gateway/technical).
 
