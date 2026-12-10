@@ -2,8 +2,7 @@ import { ExternalLink } from 'lucide-react';
 import { links } from '@/lib/shared';
 
 const items = [
-  { text: 'Homepage', url: links.homepage },
-  { text: 'BOB Docs', url: links.bobDocs },
+  { text: 'BOB chain docs', url: links.chainDocs },
   { text: 'Launch App', url: links.launchApp },
 ];
 

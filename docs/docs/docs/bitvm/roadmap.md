@@ -6,7 +6,7 @@ description: "Status of the BitVM bridge on BOB: not yet live on mainnet; what r
 # BitVM on BOB
 
 :::info
-BitVM is not yet live on mainnet; it is in testnet/development. BitVM is separate from [BOB Gateway](https://docs.gobob.xyz/gateway), which is live and swaps native BTC today.
+BitVM is not yet live on mainnet; it is in testnet/development. BitVM is separate from [BOB Gateway](https://docs.gobob.xyz/), which is live and swaps native BTC today.
 :::
 
 ## Current Status: BitVM Testnet
@@ -50,7 +50,7 @@ The current testnet features integration with partners running BitVM:
 
 ### User Access via Gateway
 
-BitVM BTC is not yet available to users; there is no public BitVM interface on BOB today. To swap native BTC now, use [BOB Gateway](https://docs.gobob.xyz/gateway), which is a separate, live service.
+BitVM BTC is not yet available to users; there is no public BitVM interface on BOB today. To swap native BTC now, use [BOB Gateway](https://docs.gobob.xyz/), which is a separate, live service.
 
 ## Roadmap
 

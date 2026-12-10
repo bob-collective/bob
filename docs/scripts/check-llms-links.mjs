@@ -1,6 +1,6 @@
 // Post-build step for build/llms.txt and build/llms-full.txt:
-// 1. points the home page link at `/` (it has `slug: /`, which
-//    docusaurus-plugin-llms cannot resolve and emits as `/docs/`);
+// 1. points the chain landing link at `/chain` (the plugin cannot resolve its
+//    custom slug and emits it as `/docs/`);
 // 2. fails when either file links a docs.gobob.xyz page the build did not
 //    produce.
 // Run after `docusaurus build` (see `build:docs`).
@@ -12,14 +12,13 @@ const files = ["llms.txt", "llms-full.txt"];
 const LINK = /https:\/\/docs\.gobob\.xyz([A-Za-z0-9_./#?=%-]*)/g;
 // `/docs/` or `/docs` not followed by more path.
 const HOME_LINK = /https:\/\/docs\.gobob\.xyz\/docs\/?([)\s.,]|$)/g;
-// /gateway and /api-reference are rewritten to the separate Gateway docs app
-// (see vercel.json), so the Docusaurus build never contains them.
+// The root, /gateway and /api-reference are rewritten to the separate Gateway
+// docs app (see vercel.json), so the Docusaurus build never contains them.
 const GATEWAY_APP = /^\/(gateway|api-reference)(\/|$)/;
 
 const pageExists = (path) => {
   const target = join(buildDir, decodeURIComponent(path));
   return (
-    path === "/" ||
     existsSync(join(target, "index.html")) ||
     existsSync(`${target}.html`) ||
     (existsSync(target) && statSync(target).isFile())
@@ -34,7 +33,7 @@ for (const file of files) {
     process.exit(1);
   }
   const original = readFileSync(filePath, "utf8");
-  const text = original.replaceAll(HOME_LINK, "https://docs.gobob.xyz/$1");
+  const text = original.replaceAll(HOME_LINK, "https://docs.gobob.xyz/chain$1");
   if (text !== original) writeFileSync(filePath, text);
   const links = new Set();
   for (const [, rest] of text.matchAll(LINK)) {
@@ -43,7 +42,7 @@ for (const file of files) {
     links.add(path);
   }
   for (const path of links) {
-    if (GATEWAY_APP.test(path)) continue;
+    if (path === "/" || GATEWAY_APP.test(path)) continue;
     if (!pageExists(path)) broken.push(`${file}: https://docs.gobob.xyz${path}`);
   }
 }

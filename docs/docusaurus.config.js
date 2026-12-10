@@ -31,7 +31,7 @@ BOB Gateway is a live, non-custodial, intent-based protocol for swapping native 
 
 - Gateway llms.txt (summary, trust model, API, SDK, MCP): https://docs.gobob.xyz/gateway/llms.txt
 - All Gateway docs in one file: https://docs.gobob.xyz/gateway/llms-full.txt
-- Gateway overview: https://docs.gobob.xyz/gateway/overview
+- Gateway overview: https://docs.gobob.xyz/
 - Live supported chains and tokens: https://docs.gobob.xyz/gateway/supported-routes
 - Gateway FAQ: https://docs.gobob.xyz/gateway/faq
 - REST API: https://gateway-api-mainnet.gobob.xyz (OpenAPI: https://gateway-api-mainnet.gobob.xyz/api-doc.json)
@@ -71,7 +71,7 @@ const config = {
       pathTransformation: { ignorePaths: ['docs'], addPaths: ['docs'] },
       title: 'BOB Docs',
       description:
-        'Docs for BOB, the Bank of Bitcoin: the BOB hybrid chain, BitVM research and user guides. For native BTC swaps (BOB Gateway), start with https://docs.gobob.xyz/gateway/llms.txt.',
+        'Docs for the BOB hybrid chain, BitVM research and user guides: https://docs.gobob.xyz/chain. For native BTC swaps (BOB Gateway), start with https://docs.gobob.xyz/gateway/llms.txt.',
       rootContent: GATEWAY_ROOT_CONTENT,
       fullRootContent: GATEWAY_ROOT_CONTENT,
       // Strip `import X from …` lines so they can't become entry descriptions.
@@ -218,6 +218,7 @@ const config = {
           alt: "BOB Logo",
           src: "img/bob.png",
           srcDark: "img/bob-light.png",
+          href: "/chain",
         },
         items: [
           {
@@ -227,7 +228,7 @@ const config = {
             label: "Docs",
           },
           {
-            href: "https://docs.gobob.xyz/gateway",
+            href: DOCS_PAGE,
             label: "Gateway",
             position: "left",
           },

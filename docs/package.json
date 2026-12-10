@@ -37,8 +37,10 @@
   },
   "devDependencies": {
     "@docusaurus/module-type-aliases": "^3.8.1",
+    "@docusaurus/theme-classic": "^3.8.1",
     "@docusaurus/types": "^3.8.1",
     "@tsconfig/docusaurus": "^2.0.0",
+    "@types/node": "^25.4.0",
     "docusaurus-plugin-llms": "^0.2.0",
     "typedoc": "^0.25.13",
     "typedoc-plugin-markdown": "^3.16.0",

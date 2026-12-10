@@ -22,6 +22,6 @@ export default function sitemap(): MetadataRoute.Sitemap {
     .map((page) => ({
       url: new URL(page.url, siteUrl).toString(),
       changeFrequency: 'weekly',
-      priority: page.url === '/gateway/overview' ? 1 : 0.7,
+      priority: page.url === '/' ? 1 : 0.7,
     }));
 }

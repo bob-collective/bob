@@ -8,8 +8,23 @@
       "permanent": true
     },
     {
+      "source": "/gateway",
+      "destination": "/",
+      "permanent": true
+    },
+    {
       "source": "/gateway/",
-      "destination": "/gateway",
+      "destination": "/",
+      "permanent": true
+    },
+    {
+      "source": "/gateway/overview",
+      "destination": "/",
+      "permanent": true
+    },
+    {
+      "source": "/gateway/overview/",
+      "destination": "/",
       "permanent": true
     },
     {
@@ -46,7 +61,7 @@
       "destination": "https://bob-gateway-docs.vercel.app/llms-full.txt"
     },
     {
-      "source": "/gateway",
+      "source": "/",
       "destination": "https://bob-gateway-docs.vercel.app/gateway/overview"
     },
     {
