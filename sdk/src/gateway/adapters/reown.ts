@@ -1,7 +1,9 @@
-import { Transaction } from '@scure/btc-signer';
+import { SigHash, Transaction } from '@scure/btc-signer';
 import { BitcoinSigner } from '../types';
 import { base64, hex } from '@scure/base';
+import { AddressType } from 'bitcoin-address-validation';
 import { completeSenderInputs } from '../utils/sender-inputs';
+import { getAddressInfo } from '../../wallet';
 
 interface ReownWalletProvider {
     signPSBT: (params: {
@@ -11,6 +13,22 @@ interface ReownWalletProvider {
     }) => Promise<{ psbt: string }>;
     /** Reown's `BitcoinConnector` has it: the source of a nested SegWit sender's public key. */
     getAccountAddresses?: () => Promise<Array<{ address: string; publicKey?: string }>>;
+}
+
+/**
+ * Connectors such as OKX, Unisat and Leather pass `sighashTypes` on as the wallet's allowlist. The Gateway PSBT sets no
+ * sighash, so a Taproot input signs with `SIGHASH_DEFAULT` and every other input type with `SIGHASH_ALL`.
+ */
+function sighashTypesFor(address: string): number[] {
+    let type: AddressType | undefined;
+
+    try {
+        type = getAddressInfo(address, false).type;
+    } catch {
+        type = undefined;
+    }
+
+    return type === AddressType.p2tr ? [SigHash.DEFAULT] : [SigHash.ALL];
 }
 
 export class ReownWalletAdapter implements BitcoinSigner {
@@ -33,6 +51,8 @@ export class ReownWalletAdapter implements BitcoinSigner {
         });
         const unsignedTx = Transaction.fromPSBT(hex.decode(completedPsbtHex));
 
+        const sighashTypes = sighashTypesFor(this.userAddress);
+
         // Determine how many inputs to sign
         const inputLength = unsignedTx.inputsLength;
         const inputsToSign = Array.from({ length: inputLength }, (_, i) => i);
@@ -41,7 +61,7 @@ export class ReownWalletAdapter implements BitcoinSigner {
         const result = await this.walletProvider.signPSBT({
             psbt: base64.encode(unsignedTx.toPSBT()),
             broadcast: false,
-            signInputs: inputsToSign.map((input) => ({ index: input, address: this.userAddress, sighashTypes: [0] })),
+            signInputs: inputsToSign.map((input) => ({ index: input, address: this.userAddress, sighashTypes })),
         });
 
         // Finalize and return hex

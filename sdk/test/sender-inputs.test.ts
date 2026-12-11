@@ -261,7 +261,7 @@ describe('completeSenderInputs', () => {
             try {
                 const completed = await completeSenderInputs(psbtHex, { address: LEGACY_ADDRESS });
 
-                expect(getTransactionHex).toHaveBeenCalledWith(parent.id);
+                expect(getTransactionHex).toHaveBeenCalledWith(parent.id, { signal: expect.any(AbortSignal) });
                 expect(signAndFinalize(completed).isFinal).toBe(true);
             } finally {
                 getTransactionHex.mockRestore();

@@ -23,12 +23,15 @@ export interface CompleteSenderInputsOptions {
     publicKey?: string | (() => Promise<string | undefined>);
     /**
      * Fetches the raw hex of a legacy (P2PKH) input's parent transaction. Defaults to the BOB Esplora of the address's
-     * network; pass one on signet or regtest, whose legacy addresses read as testnet.
+     * network, giving up after 10 seconds; pass one on signet or regtest, whose legacy addresses read as testnet.
      */
     fetchParentTxHex?: (txid: string) => Promise<string>;
 }
 
 const COMPRESSED_PUBLIC_KEY = /^0[23][0-9a-f]{64}$/i;
+
+/** How long the default fetcher waits for a parent transaction: the order exists and the wallet has not been asked. */
+const PARENT_TX_TIMEOUT_MS = 10_000;
 
 function sameBytes(a: Uint8Array, b: Uint8Array): boolean {
     return a.length === b.length && a.every((byte, index) => byte === b[index]);
@@ -169,6 +172,23 @@ async function addParentTransactions(
     return true;
 }
 
+async function fetchParentTxHexFromEsplora(esploraClient: EsploraClient, txid: string): Promise<string> {
+    const controller = new AbortController();
+    const timer = setTimeout(
+        () =>
+            controller.abort(
+                new Error(`Esplora did not return parent transaction ${txid} within ${PARENT_TX_TIMEOUT_MS} ms`)
+            ),
+        PARENT_TX_TIMEOUT_MS
+    );
+
+    try {
+        return await esploraClient.getTransactionHex(txid, { signal: controller.signal });
+    } finally {
+        clearTimeout(timer);
+    }
+}
+
 /**
  * Completes the inputs of a Gateway onramp PSBT for a nested SegWit (P2SH-P2WPKH) or legacy (P2PKH) sender, before a
  * wallet signs it. The Gateway builds the PSBT from the sender's address and gives each input only `witnessUtxo`
@@ -206,7 +226,7 @@ export async function completeSenderInputs(
         changed = await addParentTransactions(
             tx,
             sender,
-            fetchParentTxHex ?? ((txid) => esploraClient.getTransactionHex(txid))
+            fetchParentTxHex ?? ((txid) => fetchParentTxHexFromEsplora(esploraClient, txid))
         );
     }
 
