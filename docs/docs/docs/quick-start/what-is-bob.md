@@ -1,11 +1,11 @@
 ---
 sidebar_position: 1
-description: "BOB Hybrid Chain in 30 seconds: EVM smart contracts, Ethereum settlement, and the roadmap for a BitVM Bitcoin bridge and Bitcoin finality."
+description: "The BOB Hybrid Chain in 30 seconds: EVM smart contracts, Ethereum settlement, and the roadmap for a BitVM Bitcoin bridge and Bitcoin finality."
 ---
 
-# What is BOB Hybrid Chain?
+# What is the BOB Hybrid Chain?
 
-BOB Hybrid Chain is an [EVM-compatible rollup built on the OP Stack](/docs/bob-chain/hybrid-chain#under-the-hood-op-stack). It runs Ethereum smart contracts, with a [hybrid architecture](/docs/bob-chain/stack-overview#bob-hybrid-chain) designed to connect that programmability to Bitcoin.
+The BOB Hybrid Chain is an [EVM-compatible rollup built on the OP Stack](/docs/bob-chain/hybrid-chain#under-the-hood-op-stack). It runs Ethereum smart contracts, with a [hybrid architecture](/docs/bob-chain/stack-overview#bob-hybrid-chain) designed to connect that programmability to Bitcoin.
 
 ## In 30 seconds
 
