@@ -41,8 +41,8 @@ BOB Gateway is a live, non-custodial, intent-based protocol for swapping native 
 
 /** @type {import('@docusaurus/types').Config} */
 const config = {
-  title: "BOB Developer Docs - The Bank of Bitcoin",
-  tagline: "BOB is the Bank of Bitcoin. Get started building in the BTCFi ecosystem where you can swap, save, earn and borrow - all on Bitcoin rails.",
+  title: "BOB Hybrid Chain Docs",
+  tagline: "EVM smart contracts, Ethereum settlement, and the Bitcoin bridge and finality roadmap for BOB Hybrid Chain.",
   favicon: "img/favicon.ico",
   url: DOCS_PAGE,
   baseUrl: "/",
