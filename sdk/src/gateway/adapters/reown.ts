@@ -44,7 +44,15 @@ export class ReownWalletAdapter implements BitcoinSigner {
         const completedPsbtHex = await completeSenderInputs(psbtHex, {
             address: this.userAddress,
             publicKey: async () => {
-                const accounts = (await this.walletProvider.getAccountAddresses?.()) ?? [];
+                let accounts: Array<{ address: string; publicKey?: string }>;
+
+                try {
+                    accounts = (await this.walletProvider.getAccountAddresses?.()) ?? [];
+                } catch {
+                    // Reown's WalletConnect connector rejects the lookup when the session did not negotiate it. With no
+                    // key the wallet gets the PSBT as the Gateway built it, as it did before this lookup existed.
+                    return undefined;
+                }
 
                 return accounts.find(({ address }) => address === this.userAddress)?.publicKey;
             },

@@ -197,9 +197,9 @@ async function fetchParentTxHexFromEsplora(esploraClient: EsploraClient, txid: s
  * `redeemScript`, which only the sender's public key yields, and a legacy input carry `nonWitnessUtxo`, its whole
  * parent transaction. Wallets refuse to sign without them.
  *
- * Returns `psbtHex` itself for every other address type, for a nested SegWit sender with no public key, and for a
- * PSBT that needs nothing. Throws rather than hand a wallet an input that does not spend the sender, or a parent
- * transaction that does not hash to its outpoint.
+ * Returns `psbtHex` itself for every other address type, for a nested SegWit sender with no public key (unchecked:
+ * there is nothing to add), and for a PSBT that needs nothing. Whenever it adds data, it throws rather than hand a
+ * wallet an input that does not spend the sender, or a parent transaction that does not hash to its outpoint.
  *
  * @param psbtHex The hex-encoded PSBT of a Gateway onramp order.
  * @returns The hex-encoded PSBT, completed.

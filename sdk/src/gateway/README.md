@@ -274,7 +274,10 @@ The onramp PSBT gives each input only its previous output (`witnessUtxo`). A
 wallet signing for a nested SegWit (`3…`) sender also needs each input's redeem
 script, and one signing for a legacy (`1…`) sender each input's parent
 transaction. A `signAllInputs` adapter adds both with `completeSenderInputs`
-before it asks the wallet to sign; the built-in Reown adapter does this:
+before it asks the wallet to sign; the built-in Reown adapter does this. Without
+a public key, a nested SegWit sender's PSBT comes back unchanged and unchecked,
+for a wallet that fills in the redeem script itself (Reown's WalletConnect
+connector reports no key):
 
 ```typescript
 import { completeSenderInputs } from '@gobob/bob-sdk';

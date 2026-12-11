@@ -84,6 +84,21 @@ describe('ReownWalletAdapter', () => {
         expect(wallet.received[0].getInput(0).redeemScript).toBeUndefined();
     });
 
+    it("hands the wallet a nested SegWit sender's PSBT as the Gateway built it when the key lookup rejects", async () => {
+        const wallet = walletProvider([]);
+        const getAccountAddresses = vi.fn(() =>
+            Promise.reject(new Error('Method getAccountAddresses is not supported'))
+        );
+        const adapter = new ReownWalletAdapter({ signPSBT: wallet.signPSBT, getAccountAddresses }, NESTED_ADDRESS);
+
+        // The test wallet cannot sign without the redeem script; one that fills it in itself could.
+        await adapter.signAllInputs(gatewayPsbtHex(NESTED_ADDRESS, 'aa'.repeat(32), 60_000n)).catch(() => undefined);
+
+        expect(getAccountAddresses).toHaveBeenCalledTimes(1);
+        expect(wallet.signPSBT).toHaveBeenCalledTimes(1);
+        expect(wallet.received[0].getInput(0).redeemScript).toBeUndefined();
+    });
+
     it("signs a legacy sender's PSBT with each parent transaction from Esplora", async () => {
         const parent = new btc.Transaction();
 
