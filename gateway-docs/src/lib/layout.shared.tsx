@@ -31,8 +31,7 @@ export function baseOptions(): BaseLayoutProps {
       ),
       url: '/',
     },
-    // BOB chain docs / Launch App are rendered by <SidebarLinks /> in the
-    // sidebar footer instead -- as nav links they land above the page tree.
+    // App and chain-doc links use the sidebar banner and footer slots.
     links: [
       {
         type: 'icon',
