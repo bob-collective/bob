@@ -87,6 +87,7 @@ If no `btcSigner` is provided to `executeQuote`, it returns the order for extern
 - `EsploraClient` — Bitcoin block explorer (`getFeeEstimates()`, `getBalance()`)
 - `MempoolClient` — fee rate recommendations (`getRecommendedFees()`, `estimateTxTime()`)
 - `getBalance`, `estimateTxFee` — standalone Bitcoin wallet utilities (`wallet/utxo.ts`)
+- `completeSenderInputs` — adds the redeem script (nested SegWit sender) or parent transactions (legacy sender) a wallet needs to sign an onramp PSBT (`gateway/utils/sender-inputs.ts`)
 - `isValidBtcAddress` — Bitcoin address validation
 - `formatBtc`, `parseBtc` — satoshi ↔ BTC formatting
 

@@ -1,6 +1,7 @@
 import { Transaction } from '@scure/btc-signer';
 import { BitcoinSigner } from '../types';
 import { base64, hex } from '@scure/base';
+import { completeSenderInputs } from '../utils/sender-inputs';
 
 interface ReownWalletProvider {
     signPSBT: (params: {
@@ -8,6 +9,8 @@ interface ReownWalletProvider {
         broadcast: boolean;
         signInputs: Array<{ index: number; address: string; sighashTypes: number[] }>;
     }) => Promise<{ psbt: string }>;
+    /** Reown's `BitcoinConnector` has it: the source of a nested SegWit sender's public key. */
+    getAccountAddresses?: () => Promise<Array<{ address: string; publicKey?: string }>>;
 }
 
 export class ReownWalletAdapter implements BitcoinSigner {
@@ -20,7 +23,15 @@ export class ReownWalletAdapter implements BitcoinSigner {
     }
 
     async signAllInputs(psbtHex: string): Promise<string> {
-        const unsignedTx = Transaction.fromPSBT(hex.decode(psbtHex));
+        const completedPsbtHex = await completeSenderInputs(psbtHex, {
+            address: this.userAddress,
+            publicKey: async () => {
+                const accounts = (await this.walletProvider.getAccountAddresses?.()) ?? [];
+
+                return accounts.find(({ address }) => address === this.userAddress)?.publicKey;
+            },
+        });
+        const unsignedTx = Transaction.fromPSBT(hex.decode(completedPsbtHex));
 
         // Determine how many inputs to sign
         const inputLength = unsignedTx.inputsLength;

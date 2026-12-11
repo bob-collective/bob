@@ -31,6 +31,8 @@ export {
 } from './types';
 export {
     applyGasBuffer,
+    completeSenderInputs,
+    type CompleteSenderInputsOptions,
     formatBtc,
     getChainConfig,
     getInnerQuote,
