@@ -18,7 +18,8 @@ export interface CompleteSenderInputsOptions {
     address: string;
     /**
      * The sender's compressed public key, or a function resolving it. Only a nested SegWit (P2SH-P2WPKH) sender needs
-     * one, so a function is called for no other.
+     * one, so a function is called for no other. Without one, that sender's PSBT comes back as given: Reown's
+     * WalletConnect connector reports no public key, and its wallet may fill in the redeem script itself.
      */
     publicKey?: string | (() => Promise<string | undefined>);
     /**
@@ -64,8 +65,8 @@ function assertSpendsSender(script: Uint8Array | undefined, sender: Sender, inde
     }
 }
 
-function nestedSegwitRedeemScript(sender: Sender, publicKey: string | undefined): Uint8Array {
-    if (!publicKey || !COMPRESSED_PUBLIC_KEY.test(publicKey)) {
+function nestedSegwitRedeemScript(sender: Sender, publicKey: string): Uint8Array {
+    if (!COMPRESSED_PUBLIC_KEY.test(publicKey)) {
         throw new Error('The nested SegWit sender has no compressed public key');
     }
 
@@ -79,7 +80,7 @@ function nestedSegwitRedeemScript(sender: Sender, publicKey: string | undefined)
     return payment.script;
 }
 
-function addRedeemScripts(tx: Transaction, sender: Sender, publicKey: string | undefined): boolean {
+function addRedeemScripts(tx: Transaction, sender: Sender, publicKey: string): boolean {
     const redeemScript = nestedSegwitRedeemScript(sender, publicKey);
     let changed = false;
 
@@ -196,8 +197,9 @@ async function fetchParentTxHexFromEsplora(esploraClient: EsploraClient, txid: s
  * `redeemScript`, which only the sender's public key yields, and a legacy input carry `nonWitnessUtxo`, its whole
  * parent transaction. Wallets refuse to sign without them.
  *
- * Returns `psbtHex` itself for every other address type, and for a PSBT that needs nothing. Throws rather than hand a
- * wallet an input that does not spend the sender, or a parent transaction that does not hash to its outpoint.
+ * Returns `psbtHex` itself for every other address type, for a nested SegWit sender with no public key, and for a
+ * PSBT that needs nothing. Throws rather than hand a wallet an input that does not spend the sender, or a parent
+ * transaction that does not hash to its outpoint.
  *
  * @param psbtHex The hex-encoded PSBT of a Gateway onramp order.
  * @returns The hex-encoded PSBT, completed.
@@ -219,7 +221,11 @@ export async function completeSenderInputs(
     let changed: boolean;
 
     if (sender.type === AddressType.p2sh) {
-        changed = addRedeemScripts(tx, sender, typeof publicKey === 'function' ? await publicKey() : publicKey);
+        const key = typeof publicKey === 'function' ? await publicKey() : publicKey;
+
+        if (!key) return psbtHex;
+
+        changed = addRedeemScripts(tx, sender, key);
     } else {
         const esploraClient = new EsploraClient(sender.chain);
 

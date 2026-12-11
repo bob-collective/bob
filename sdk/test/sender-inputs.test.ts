@@ -125,7 +125,18 @@ describe('completeSenderInputs', () => {
         });
 
         it.each([
-            ['missing', undefined],
+            ['no key', undefined],
+            ['an empty key', ''],
+            ['a key function resolving none', async () => undefined],
+        ])('returns the PSBT as given with %s', async (_, publicKey) => {
+            const psbtHex = psbtHexOf(
+                gatewayPsbt(NESTED_ADDRESS, [{ txid: 'aa'.repeat(32), index: 0, amount: 60_000n }])
+            );
+
+            await expect(completeSenderInputs(psbtHex, { address: NESTED_ADDRESS, publicKey })).resolves.toBe(psbtHex);
+        });
+
+        it.each([
             ['x-only', PUBLIC_KEY.slice(2)],
             ['uncompressed', `04${'11'.repeat(64)}`],
         ])('refuses a %s public key', async (_, publicKey) => {

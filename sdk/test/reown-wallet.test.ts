@@ -73,14 +73,15 @@ describe('ReownWalletAdapter', () => {
         expect(signed.isFinal).toBe(true);
     });
 
-    it('refuses a nested SegWit sender before the wallet signs when the wallet gives no public key', async () => {
+    it("hands the wallet a nested SegWit sender's PSBT as the Gateway built it when the wallet gives no public key", async () => {
         const wallet = walletProvider();
         const adapter = new ReownWalletAdapter(wallet.provider, NESTED_ADDRESS);
 
-        await expect(adapter.signAllInputs(gatewayPsbtHex(NESTED_ADDRESS, 'aa'.repeat(32), 60_000n))).rejects.toThrow(
-            'The nested SegWit sender has no compressed public key'
-        );
-        expect(wallet.signPSBT).not.toHaveBeenCalled();
+        // The test wallet cannot sign without the redeem script; one that fills it in itself could.
+        await adapter.signAllInputs(gatewayPsbtHex(NESTED_ADDRESS, 'aa'.repeat(32), 60_000n)).catch(() => undefined);
+
+        expect(wallet.signPSBT).toHaveBeenCalledTimes(1);
+        expect(wallet.received[0].getInput(0).redeemScript).toBeUndefined();
     });
 
     it("signs a legacy sender's PSBT with each parent transaction from Esplora", async () => {
