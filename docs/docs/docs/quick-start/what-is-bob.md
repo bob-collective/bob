@@ -1,63 +1,21 @@
 ---
 sidebar_position: 1
-description: "BOB in 30 seconds: the Bank of Bitcoin, the hybrid chain, and BOB Gateway for native BTC swaps in both directions."
+description: "BOB Hybrid Chain in 30 seconds: EVM smart contracts, Ethereum settlement, and the roadmap for a BitVM Bitcoin bridge and Bitcoin finality."
 ---
 
-# What is BOB?
+# What is BOB Hybrid Chain?
 
-## The Vision: The Bank of Bitcoin
+BOB Hybrid Chain is an [EVM-compatible rollup built on the OP Stack](/docs/bob-chain/hybrid-chain#under-the-hood-op-stack). It runs Ethereum smart contracts, with a [hybrid architecture](/docs/bob-chain/stack-overview#bob-hybrid-chain) designed to connect that programmability to Bitcoin.
 
-BOB is building the Bank of Bitcoin - reimagining banking for the Bitcoin age. One platform for everything: swapping, saving, earning, and borrowing, all on Bitcoin rails.
+## In 30 seconds
 
-Bitcoin is the world's most important financial asset, yet its utility has barely been unlocked. BOB exists to change that. By fusing Bitcoin's unmatched security with Ethereum's versatility, BOB's hybrid chain turns BTC into a fully productive asset.
+- **Today:** transaction data is published to [Ethereum blobs](/docs/bob-chain/hybrid-chain#under-the-hood-op-stack). State proposals settle on Ethereum using [Kailua](/docs/bob-chain/hybrid-chain#under-the-hood-kailua): optimistic proposals with ZK proofs for disputes, or validity proofs submitted directly.
+- **Bitcoin roadmap:** the [BitVM bridge](/docs/bitvm) is in testnet, not live on mainnet. Its fraud-proof design assumes at least one honest, online verifier. [Bitcoin-staked finality](/docs/bob-chain/hybrid-chain#bitcoin-finality) remains in R&D.
+- **For builders:** deploy EVM contracts for [trading, lending and payments](/docs/bob-chain/#use-cases), or use the [BTC light client](/docs/bob-chain/relay) to verify Bitcoin transaction inclusion.
 
-The Problem: Users and institutions want to do more with their Bitcoin: swap, save, earn, and borrow - but today's options force trade-offs between security, usability, and trust. Projects and apps need liquidity in the world's most trusted asset, without compromising on Bitcoin's guarantees.
+Use mainnet for production or BOB Sepolia for testing; both networks' RPC endpoints, chain IDs and gas tokens are on the [Networks page](/docs/user-hub/networks).
 
-## The Solution: BOB - The Bank of Bitcoin
-
-BOB is doing for Bitcoin what neobanks did for fiat money - and then taking it into the future. Swap BTC into any asset or deposit directly into DeFi on any chain with a single click, powered by Bitcoin intents. Save, lend, and earn securely with native Bitcoin vaults.
-
-For Users: 1-click native BTC swaps, staking, DeFi deposits, and vaults - all accessible in a single transaction. BOB Gateway supports 13 chains. You can swap native BTC to and from tokens on 10 of them (Ethereum, Base, Arbitrum, BNB Chain, Avalanche, Polygon, Unichain, HyperEVM, Tron and Robinhood Chain); BOB and Plasma support token-to-token swaps ([Supported routes](https://docs.gobob.xyz/gateway/supported-routes)). Direct CEX deposits and hardware wallet support.
-
-For Developers: BOB Gateway API and SDK bring frictionless Bitcoin interoperability and native BTC access to dapps.
-
-**Key Innovation:** The first chain to achieve finality from both Ethereum and Bitcoin.
-
-## The Technology: The BOB Stack
-
-BOB is building the banking stack for Bitcoin. The hybrid chain is a ZK rollup on Ethereum, also secured by Bitcoin, combining the best of both networks into a single platform.
-
-### Core Architecture
-
-- **Bitcoin Security**: BTC on BOB is protected by Bitcoin's security model via [BitVM](https://blog.gobob.xyz/posts/what-is-bitvm)
-- **Ethereum Compatibility**: Full EVM compatibility with ZK proofs
-- **Hybrid Finality**: The first chain with finality secured by both Bitcoin and Ethereum networks.
-- **Native BTC Integration**: 1-click native BTC swaps and DeFi deposits powered by Bitcoin intents, with instant swaps coming soon.
-
-## Why build on BOB?
-
-### 1-click Swap & Earn
-
-- Best Bitcoin UX in the ecosystem - swap, stake, and earn with just 1 transaction
-- Multi-chain BTC DeFi: BOB Gateway supports 13 chains, with 1-click native BTC swaps to and from tokens on 10 of them, including Ethereum, Base, Arbitrum and BNB Chain ([Supported routes](https://docs.gobob.xyz/gateway/supported-routes))
-- Direct CEX deposits and hardware wallet support via BOB Gateway API
-- Instant BTC swaps coming soon
-
-### BitVM / Bitcoin Security
-
-- BOB co-authored the BitVM2 bridge design paper
-- Member of the [BitVM Alliance](https://bitvm.org/)
-- Launched [bitvm/acc](https://bitvm-acc.org/) to educate and recruit institutional partners
-- BitVM live on testnet for institutional onboarding
-- Secured by billions of dollars of staked BTC via BOB Finality Providers
-
-### Ecosystem
-
-- Best-in-class EVM and DeFi infrastructure based on the [OP stack](https://docs.optimism.io/stack/getting-started)
-- 120+ projects and institutional partners building with BOB
-- Tier 1 DeFi choosing BOB: Uniswap, Euler, Aave, LiFi, Chainlink, Babylon, Solv
-- Institutions choosing BOB: Fireblocks, Anchorage Digital, Cobo, ForDeFi, and more
-- Strong stablecoin infrastructure with USDC, USDT, Chainlink CCIP, LayerZero
+For native BTC swap integrations, see the separate [BOB Gateway documentation](https://docs.gobob.xyz/).
 
 ## Next Steps
 
