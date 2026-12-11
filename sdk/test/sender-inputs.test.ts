@@ -203,7 +203,8 @@ describe('completeSenderInputs', () => {
 
             tx.updateInput(0, { redeemScript: hex.decode(EXPECTED_REDEEM_SCRIPT) });
 
-            const psbtHex = psbtHexOf(tx);
+            // Upper case, so a re-encoded PSBT would not equal the string given.
+            const psbtHex = psbtHexOf(tx).toUpperCase();
 
             await expect(
                 completeSenderInputs(psbtHex, { address: NESTED_ADDRESS, publicKey: PUBLIC_KEY })
