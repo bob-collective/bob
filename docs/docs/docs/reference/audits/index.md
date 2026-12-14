@@ -27,7 +27,7 @@ Our dispute game differs from the standard OP Stack implementation by using [Kai
 
 ## BOB Gateway
 
-BOB's most novel product is our intent-based Bitcoin bridge, called "[BOB Gateway](/docs/user-hub/gateway-tutorial/)." The reports below show the results of audits for every major release so far.
+[BOB Gateway](/docs/user-hub/gateway-tutorial/) is an intent-based protocol for swapping native BTC to and from tokens on other chains. The reports below cover its contracts over time, oldest first.
 
 ### Cure53
 

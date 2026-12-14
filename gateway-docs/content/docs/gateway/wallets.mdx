@@ -95,6 +95,7 @@ import type { BitcoinConnector } from '@reown/appkit-adapter-bitcoin';
 function GatewayComponent() {
   const { walletProvider } = useAppKitProvider<BitcoinConnector>('bip122');
   const { address: btcAddress } = useAppKitAccount();
+  if (!btcAddress) throw new Error('Connect a Bitcoin wallet first');
   
   const gatewaySDK = new GatewaySDK();
 
