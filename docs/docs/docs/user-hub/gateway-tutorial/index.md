@@ -1,12 +1,12 @@
 ---
 sidebar_position: 1
 title: How to use Gateway
-description: Swap between native Bitcoin, stablecoins, wrapped Bitcoin and tokenised gold with one transaction from your wallet.
+description: Swap between native Bitcoin, stablecoins, wrapped Bitcoin and tokenised gold across chains.
 ---
 
 # How to use Gateway
 
-Gateway swaps between native Bitcoin, stablecoins, wrapped Bitcoin, tokenised gold and more across multiple chains, with one transaction from your wallet. Powered by Bitcoin intents, built by BOB.
+Gateway swaps between native Bitcoin, stablecoins, wrapped Bitcoin, tokenised gold and more across multiple chains. Powered by Bitcoin intents, built by BOB.
 
 This tutorial walks through each flow end to end. Pick the one that matches what you're holding.
 

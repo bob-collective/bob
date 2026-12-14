@@ -94,12 +94,13 @@ import type { BitcoinConnector } from '@reown/appkit-adapter-bitcoin';
 
 function GatewayComponent() {
   const { walletProvider } = useAppKitProvider<BitcoinConnector>('bip122');
-  const { address: btcAddress } = useAppKitAccount();
-  if (!btcAddress) throw new Error('Connect a Bitcoin wallet first');
+  const { address: btcAddress } = useAppKitAccount({ namespace: 'bip122' });
   
   const gatewaySDK = new GatewaySDK();
 
   const handleSwap = async () => {
+    if (!walletProvider || !btcAddress) return; // wait until a Bitcoin wallet is connected
+
     // Get quote
     const quote = await gatewaySDK.getQuote({
       fromChain: 'bitcoin',
@@ -126,7 +127,7 @@ function GatewayComponent() {
   return (
     <div>
       <appkit-button />
-      <button onClick={handleSwap}>Swap BTC</button>
+      <button onClick={handleSwap} disabled={!walletProvider || !btcAddress}>Swap BTC</button>
     </div>
   );
 }
