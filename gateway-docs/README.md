@@ -1,11 +1,12 @@
 # BOB Gateway Docs
 
-The Gateway developer docs — the `/gateway/*` and `/api-reference/*` sections of
-docs.gobob.xyz. Built with [Fumadocs](https://fumadocs.dev) on Next.js.
+The Gateway developer docs — the home page, `/gateway/*` guides and
+`/api-reference/*` sections of docs.gobob.xyz. Built with
+[Fumadocs](https://fumadocs.dev) on Next.js.
 
-docs.gobob.xyz itself is the Docusaurus app in `docs/`; it proxies those two
-path prefixes to this app's deployment via its `vercel.json` rewrites. This
-replaced the previous Mintlify-hosted site.
+The BOB chain docs live at docs.gobob.xyz/chain, with existing `/docs/*` links
+unchanged. The Gateway overview is docs.gobob.xyz/; `/gateway` and
+`/gateway/overview` permanently redirect there.
 
 ## Develop
 
@@ -61,6 +62,6 @@ behind.
 ## Deployment
 
 Deployed as its own Vercel project with the root directory set to
-`gateway-docs`. Both prefixes are proxied from the Docusaurus project's
-`docs/vercel.json`, along with `/_next/*` and `/api/search` — without those two
-the site would 404 on its own assets and search.
+`gateway-docs`. The home page and both prefixes are proxied from the Docusaurus
+project's `docs/vercel.json`, along with `/_next/*` and `/api/search` — without
+those two the site would 404 on its own assets and search.

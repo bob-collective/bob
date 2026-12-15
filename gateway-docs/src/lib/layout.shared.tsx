@@ -1,5 +1,5 @@
 import type { BaseLayoutProps } from 'fumadocs-ui/layouts/shared';
-import { ChartLine, MessageCircle } from 'lucide-react';
+import { MessageCircle } from 'lucide-react';
 import { appName, links } from './shared';
 
 /**
@@ -29,10 +29,9 @@ export function baseOptions(): BaseLayoutProps {
           />
         </>
       ),
-      url: '/gateway/overview',
+      url: '/',
     },
-    // Homepage / BOB Docs / Launch App are rendered by <SidebarLinks /> in the
-    // sidebar footer instead -- as nav links they land above the page tree.
+    // App and chain-doc links use the sidebar banner and footer slots.
     links: [
       {
         type: 'icon',
@@ -40,14 +39,6 @@ export function baseOptions(): BaseLayoutProps {
         text: 'Discord',
         icon: <MessageCircle />,
         url: links.discord,
-        external: true,
-      },
-      {
-        type: 'icon',
-        label: 'Analytics',
-        text: 'Analytics',
-        icon: <ChartLine />,
-        url: links.analytics,
         external: true,
       },
     ],

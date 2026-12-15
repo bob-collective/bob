@@ -22,6 +22,10 @@ const docs = defineDocs({
 // See https://fumadocs.dev/docs/headless/source-api for more info
 export const source = loader({
   baseUrl: docsRoute,
+  url: (slugs) =>
+    slugs.length === 2 && slugs[0] === 'gateway' && slugs[1] === 'overview'
+      ? '/'
+      : `${docsRoute}${slugs.join('/')}`,
   source: docs.toFumadocsSource(),
   plugins: [lucideIconsPlugin(), openapi.loaderPlugin()],
 });

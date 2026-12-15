@@ -19,7 +19,7 @@ import type { GeneratedPageProps } from 'fumadocs-openapi';
 
 export default async function Page(props: PageProps<'/[[...slug]]'>) {
   const params = await props.params;
-  const page = source.getPage(params.slug);
+  const page = source.getPage(params.slug?.length ? params.slug : ['gateway', 'overview']);
   if (!page) notFound();
 
   const MDX = page.data.body;
@@ -58,12 +58,12 @@ export default async function Page(props: PageProps<'/[[...slug]]'>) {
 }
 
 export async function generateStaticParams() {
-  return source.generateParams();
+  return [{ slug: [] }, ...source.generateParams()];
 }
 
 export async function generateMetadata(props: PageProps<'/[[...slug]]'>): Promise<Metadata> {
   const params = await props.params;
-  const page = source.getPage(params.slug);
+  const page = source.getPage(params.slug?.length ? params.slug : ['gateway', 'overview']);
   if (!page) notFound();
 
   return {

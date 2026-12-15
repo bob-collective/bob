@@ -1,18 +1,29 @@
 ---
-slug: /
+slug: /chain
 hide_table_of_contents: true
 className: "sidebar-hidden"
-description: BOB is the Bank of Bitcoin. Get started building in the BTCFi ecosystem where you can swap, save, earn and borrow - all on Bitcoin rails.
+description: The BOB Hybrid Chain is an EVM-compatible rollup built on the OP Stack with Ethereum settlement, a BitVM bridge in testnet, and Bitcoin finality in research.
 ---
 import styles from "./index.module.css";
 
-# What is BOB?
+# What is the BOB Hybrid Chain?
 
-BOB is building the Bank of Bitcoin, reimagining banking for the Bitcoin age. One platform for everything - swapping, saving, earning & borrowing - all on Bitcoin rails.
+The BOB Hybrid Chain is an [EVM-compatible rollup built on the OP Stack](/docs/bob-chain/hybrid-chain#under-the-hood-op-stack). It runs Ethereum smart contracts and settles state proposals on Ethereum. Its [hybrid architecture](/docs/bob-chain/stack-overview#bob-hybrid-chain) is designed to combine that programmability with native Bitcoin bridging and Bitcoin-secured finality.
 
-By fusing Bitcoin’s unmatched security with Ethereum’s versatility, BOB’s hybrid chain unlocks real utility for the world’s most important asset.
+## How the chain is built and secured
 
-Swap BTC into any asset or deposit directly into DeFi on any chain with a single click, powered by Bitcoin intents. Save, lend and earn securely with new native Bitcoin vaults.
+- **Execution and data availability:** the OP Stack provides transaction execution and ordering; the batcher publishes transaction data to Ethereum blobs so nodes can reconstruct the chain from Ethereum data. See [OP Stack components](/docs/bob-chain/hybrid-chain#under-the-hood-op-stack).
+- **Settlement and proofs:** BOB uses Kailua's hybrid ZK rollup model. State proposals are optimistic by default, with disputes resolved using ZK proofs; proposers can also submit validity proofs directly. Finalized proposals on Ethereum allow pending Ethereum withdrawals to be executed. See [Kailua and settlement](/docs/bob-chain/hybrid-chain#under-the-hood-kailua).
+- **Ethereum bridge:** BOB uses OP Stack native bridge contracts for ETH and token transfers between Ethereum and BOB. Users can force withdrawals through Ethereum even if BOB's sequencer is offline. See [the Ethereum bridge](/docs/bob-chain/hybrid-chain#ethereum-bridge-eth-erc20s-and-nfts-on-bob).
+- **Bitcoin bridge and finality:** the [BitVM bridge](/docs/bitvm) is in testnet, not live on mainnet. Its design uses fraud proofs on Bitcoin and a 1-of-n assumption: one honest, online verifier can prevent theft. [Bitcoin-staked finality](/docs/bob-chain/hybrid-chain#bitcoin-finality) and [Bitcoin data-availability fallback](/docs/bob-chain/hybrid-chain#hybrid-data-availability-ethereum-blobs-with-bitcoin-fallback) remain in R&D; they are not current mainnet security guarantees.
+
+## What builders can do
+
+Deploy EVM smart contracts for [trading, lending, payments and other applications](/docs/bob-chain/#use-cases), using [EVM wallets and smart accounts](/docs/bob-chain/stack-overview#accounts-and-wallets). Contracts can also [verify Bitcoin transaction inclusion through BOB's onchain BTC light client](/docs/bob-chain/relay).
+
+## Networks
+
+BOB Mainnet has chain ID **60808** and uses **ETH** for gas; BOB Sepolia is the testnet, with chain ID **808813** and **Sepolia ETH** for gas. Find RPC endpoints, explorers and testnet faucets on the [Networks page](/docs/user-hub/networks).
 
 ## Get Started in 3 Steps
 
@@ -24,9 +35,9 @@ Swap BTC into any asset or deposit directly into DeFi on any chain with a single
         <h4>1. Learn About BOB</h4>
       </div>
       <div className="card__body">
-        <p>Discover how BOB's Hybrid Chain combines Bitcoin security with Ethereum innovation.</p>
-        <a className="button button--lg button--primary button--block" href="/docs/quick-start/what-is-bob">
-          What is BOB?
+        <p>Read about the OP Stack, Kailua proofs, bridges and Bitcoin finality research.</p>
+        <a className="button button--lg button--primary button--block" href="/docs/bob-chain/hybrid-chain">
+          Chain Architecture
         </a>
       </div>
     </div>
@@ -52,7 +63,7 @@ Swap BTC into any asset or deposit directly into DeFi on any chain with a single
         <h4>3. Make Transaction</h4>
       </div>
       <div className="card__body">
-        <p>Execute your first transaction and start earning yield with your Bitcoin.</p>
+        <p>Try a swap or interact with a DeFi application on BOB.</p>
         <a className="button button--lg button--primary button--block" href="/docs/quick-start/first-transaction">
           First Transaction
         </a>
@@ -61,49 +72,4 @@ Swap BTC into any asset or deposit directly into DeFi on any chain with a single
   </div>
 </div>
 
-## Choose Your Path
-
-<div className="row">
-  <div className="col col--4">
-    <div className={`${styles.card} ${styles.cardHover}`}>
-      <div className="card__header">
-        <div style={{fontSize: '2.5rem', marginBottom: '0.5rem'}}>👤</div>
-        <h4>Regular User</h4>
-      </div>
-      <div className="card__body">
-        <p>Bridge assets, stake Bitcoin, and use DeFi apps on BOB. Start earning yield with your BTC today.</p>
-        <a className="button button--lg button--secondary button--block" href="/docs/user-hub/">
-          User Hub
-        </a>
-      </div>
-    </div>
-  </div>
-  <div className="col col--4">
-    <div className={`${styles.card} ${styles.cardHover}`}>
-      <div className="card__header">
-        <div style={{fontSize: '2.5rem', marginBottom: '0.5rem'}}>🔧</div>
-        <h4>Developers & Integrators</h4>
-      </div>
-      <div className="card__body">
-        <p>Add native BTC integration to your app with our Gateway SDK. Build the future of Bitcoin DeFi.</p>
-        <a className="button button--lg button--secondary button--block" href="https://docs.gobob.xyz/gateway">
-          Gateway SDK
-        </a>
-      </div>
-    </div>
-  </div>
-  <div className="col col--4">
-    <div className={`${styles.card} ${styles.cardHover}`}>
-      <div className="card__header">
-        <div style={{fontSize: '2.5rem', marginBottom: '0.5rem'}}>🔐</div>
-        <h4>BitVM Partner</h4>
-      </div>
-      <div className="card__body">
-        <p>Run BitVM nodes and participate in institutional partnerships. Help secure the Bitcoin network.</p>
-        <a className="button button--lg button--secondary button--block" href="/docs/bitvm/">
-          BitVM Network
-        </a>
-      </div>
-    </div>
-  </div>
-</div> 
+For native BTC swap integrations, see the separate [BOB Gateway documentation](https://docs.gobob.xyz/).
