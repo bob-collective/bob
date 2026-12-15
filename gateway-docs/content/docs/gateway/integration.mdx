@@ -298,23 +298,24 @@ import { createPublicClient, createWalletClient, http, zeroAddress } from 'viem'
 import { useAppKitProvider, useAppKitAccount } from '@reown/appkit/react';
 import type { BitcoinConnector } from "@reown/appkit-adapter-bitcoin";
 import { ReownWalletAdapter } from '@gobob/bob-sdk';
-import { bob } from 'viem/chains';
+import { mainnet } from 'viem/chains';
 
 // Setup viem clients
 const publicClient = createPublicClient({
-  chain: bob,
+  chain: mainnet,
   transport: http(),
 });
 
 const walletClient = createWalletClient({
-  chain: bob,
+  chain: mainnet,
   transport: http(),
   account: zeroAddress, // Replace with connected account
 });
 
 // Get Bitcoin wallet provider
 const { walletProvider } = useAppKitProvider<BitcoinConnector>('bip122');
-const { address: btcAddress } = useAppKitAccount();
+const { address: btcAddress } = useAppKitAccount({ namespace: 'bip122' });
+if (!walletProvider || !btcAddress) throw new Error('Connect a Bitcoin wallet first');
 
 // Execute the quote
 const { order, tx } = await gatewaySDK.executeQuote({

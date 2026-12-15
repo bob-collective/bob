@@ -48,25 +48,15 @@ pnpm add @reown/appkit @reown/appkit-adapter-bitcoin
 ```typescript
 import { createAppKit } from '@reown/appkit/react';
 import { BitcoinAdapter } from '@reown/appkit-adapter-bitcoin';
-import { base } from 'viem/chains';
+import { bitcoin } from '@reown/appkit/networks';
 
 // 1. Get projectId from https://cloud.reown.com
 const projectId = 'YOUR_PROJECT_ID';
 
-// 2. Configure Bitcoin networks
-const bitcoinAdapter = new BitcoinAdapter({
-  networks: [
-    {
-      chainId: 'bip122:000000000019d6689c085ae165831e93', // Bitcoin mainnet
-      name: 'Bitcoin',
-      currency: 'BTC',
-      explorerUrl: 'https://blockstream.info',
-      rpcUrl: 'https://blockstream.info/api',
-    },
-  ],
-});
+// 2. Create the Bitcoin adapter
+const bitcoinAdapter = new BitcoinAdapter({ projectId });
 
-// 3. Create AppKit instance
+// 3. Create AppKit instance with the Bitcoin network registered
 const metadata = {
   name: 'Your App Name',
   description: 'Your App Description',
@@ -76,7 +66,7 @@ const metadata = {
 
 createAppKit({
   adapters: [bitcoinAdapter],
-  networks: [base],
+  networks: [bitcoin],
   metadata,
   projectId,
   features: {
@@ -94,11 +84,13 @@ import type { BitcoinConnector } from '@reown/appkit-adapter-bitcoin';
 
 function GatewayComponent() {
   const { walletProvider } = useAppKitProvider<BitcoinConnector>('bip122');
-  const { address: btcAddress } = useAppKitAccount();
+  const { address: btcAddress } = useAppKitAccount({ namespace: 'bip122' });
   
   const gatewaySDK = new GatewaySDK();
 
   const handleSwap = async () => {
+    if (!walletProvider || !btcAddress) return; // wait until a Bitcoin wallet is connected
+
     // Get quote
     const quote = await gatewaySDK.getQuote({
       fromChain: 'bitcoin',
@@ -125,7 +117,7 @@ function GatewayComponent() {
   return (
     <div>
       <appkit-button />
-      <button onClick={handleSwap}>Swap BTC</button>
+      <button onClick={handleSwap} disabled={!walletProvider || !btcAddress}>Swap BTC</button>
     </div>
   );
 }

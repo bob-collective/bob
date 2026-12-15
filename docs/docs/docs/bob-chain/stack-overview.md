@@ -23,7 +23,7 @@ BOB hosts a [growing ecosystem](https://app.gobob.xyz/en/apps) of leading DeFi a
 
 ## Interoperability
 
-BOB's interoperability layer consists of [BOB Gateway](https://docs.gobob.xyz/), an intent-based Bitcoin bridge optimized for speed and programmability. BOB is specialized in optimizing the Bitcoin to BOB route. For multichain connection to Base, Arbitrum, Solana, Binance Smart Chain, and many more, BOB relies on multiple third-party bridges including [Chainlink CCIP](https://chain.link/cross-chain), [LayerZero](https://layerzero.network/), [Hyperlane](https://hyperlane.xyz/), [deBridge](https://debridge.finance/), and many more.
+BOB's interoperability layer includes [BOB Gateway](https://docs.gobob.xyz/), an intent-based protocol for swapping native BTC to and from tokens on other chains. On BOB itself, Gateway supports token-to-token swaps only. Separately from Gateway, BOB connects to Base, Arbitrum, Solana, Binance Smart Chain, and many more through third-party bridges, including [Chainlink CCIP](https://chain.link/cross-chain), [LayerZero](https://layerzero.network/), [Hyperlane](https://hyperlane.xyz/), [deBridge](https://debridge.finance/), and many more.
 
 ## BOB Hybrid Chain
 
