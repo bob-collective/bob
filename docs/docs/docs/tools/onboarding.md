@@ -57,6 +57,21 @@ function Example() {
 ```
 [**See how the Buy Crypto flow works in the playground**](https://playground.thirdweb.com/connect/pay)
  
+## Bitpont
+
+To help users fund a BOB Mainnet wallet with ETH from Ethereum, add this route selector to an HTML page. Load the script once per page.
+
+```html
+<script defer src="https://www.bitpont.com/assets/js/bitpont-widgets-1.1.1.js"></script>
+<bitpont-bridge
+  market="b~ethereum~0x0000000000000000000000000000000000000000~evm-60808~0x0000000000000000000000000000000000000000"
+></bitpont-bridge>
+```
+
+In the `market` value, `evm-60808` selects BOB Mainnet. The two zero addresses select native ETH on the source and destination chains.
+
+Check that the widget shows **ETH on Ethereum** as the source and **ETH on BOB** as the destination. Choose **Review on Bitpont** to open the selected pair. Users enter the amount there, review the available quote and fees, and authorize the transfer in their wallet. See [Widget Studio](https://www.bitpont.com/developers/widgets/) to generate a different pair.
+
 ## Banxa
 
 [Banxa](https://banxa.com) is a payment service provider that allows users to buy and sell cryptocurrencies using fiat currencies. Banxa provides an easy-to-integrate solution for applications looking to offer fiat on-ramps to their users.
