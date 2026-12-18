@@ -66,11 +66,14 @@ const gatewaySDKStaging = new GatewaySDK({ basePath: STAGING_GATEWAY_BASE_URL })
 
 ### Authentication
 
-API keys are **optional** — the API is reachable without authentication. A key unlocks:
+API keys are **optional for testing only**. Keyless requests work for evaluation, but functionality and limits are restricted — get an API key before integrating for production. A key unlocks:
 
 - **Integrator pricing** — quotes and orders made with your key use the pricing agreed for your integration
 - **Analytics dashboard** — your orders, volume, and affiliate earnings
 - **Higher rate limits** than keyless usage
+- **Walletless onramps** — a Bitcoin onramp can omit `sender` (`fromUserAddress`) only when it is created with a registered integrator API key
+
+Without a key, a Bitcoin onramp must name the Bitcoin `sender` address. A senderless onramp is refused with `400 INVALID_REQUEST` (`Cannot create order: sender address is not set`).
 
 <Card title="Partner Onboarding" icon="rocket" href="/gateway/onboarding">
   Get an API key and go live — full flow and contact details
@@ -85,6 +88,8 @@ const gatewaySDK = new GatewaySDK({ apiKey: 'your-api-key' });
 ```
 
 The API key must be exactly 32 characters long. When provided, the SDK will include it in the `Authorization` header as a Bearer token (`Authorization: Bearer <api-key>`). If you're calling the API directly, set the same header on every V4 request.
+
+An onramp quote is bound to the API key that requested it: `create-order` must carry the same key, or no key if the quote was requested without one. Request a fresh quote with your key instead of switching keys on an existing quote.
 
 ## Get Available Routes
 
@@ -201,6 +206,10 @@ const quote = await gatewaySDK.getQuote({
 
 <Callout type="warn">
 On EVM chains, token parameters (`fromToken`, `toToken`) must be `0x`-prefixed hex addresses, not symbols; on Tron they are Base58 identifiers. Use `getRoutes()` to find supported token addresses. For BTC, use the zero address `0x0000000000000000000000000000000000000000`.
+</Callout>
+
+<Callout>
+Bitcoin onramps must include the user's Bitcoin `sender` (`fromUserAddress`) unless your requests carry a registered integrator API key. Without a key, a senderless onramp is refused at `create-order`.
 </Callout>
 
 <Callout type="idea">
