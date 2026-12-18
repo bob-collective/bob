@@ -44,3 +44,13 @@ To get started, visit the [developer docs](https://docs.sim.dune.com/idx).
 - Mode
 - Sepolia
 - Base Sepolia
+
+## CoinStats API
+
+[CoinStats API](https://coinstats.app/api?utm_source=bob&utm_medium=ecosystem_listing) provides prices and market data from 200+ exchanges, wallet balances and transactions on 120+ blockchains, and DeFi positions across 10,000+ protocols, with PnL built in. The free tier includes 20,000 credits per month.
+
+To get started, visit the [documentation](https://coinstats.app/api-docs).
+
+**Supported Networks**
+
+- BOB Mainnet
