@@ -30,7 +30,7 @@ Custom strategies (`strategyTarget` / `strategyMessage`) and gas refills were re
 
 ### Order creation
 
-    Supply a Bitcoin `refundAddress` in the quote before creating a V4 order. `create-order` returns an `orderId` and a **unique Bitcoin deposit address belonging to the solver's wallet**. If you passed the user's `sender` address, the response also carries a ready-to-sign PSBT (`psbtHex`) with coin selection already done.
+    Supply a Bitcoin `refundAddress` in the quote before creating a V4 order. `create-order` returns an `orderId` and a **unique Bitcoin deposit address belonging to the solver's wallet**. If you passed the user's `sender` address, the response also carries a ready-to-sign PSBT (`psbtHex`) with coin selection already done. Without a registered integrator API key other than the BOB UI's or multiswap's, `sender` is required: a walletless onramp is refused; an unrecognised key counts as no key.
   </Step>
 
   <Step>

@@ -27,11 +27,14 @@ This reference targets `/v4`. See the [Migration Guide](/gateway/migration) to u
 
 ## Authentication
 
-API keys are **optional** — the API is reachable without authentication. A key unlocks:
+API keys are **optional for testing only**. Keyless requests work for evaluation, but functionality and limits are restricted — get an API key before integrating for production. A key unlocks:
 
 - **Integrator pricing** — quotes and orders made with your key use the pricing agreed for your integration
 - **Analytics dashboard** — your orders, volume, and affiliate earnings
 - **Higher rate limits** than keyless usage
+- **Walletless onramps** — a Bitcoin onramp can omit `sender` only when it is created with a registered integrator API key other than the BOB UI's or multiswap's; an unrecognised key counts as no key
+
+Without such a key, a Bitcoin onramp must name the Bitcoin `sender` address. A senderless onramp is refused with `400 INVALID_REQUEST` (`Cannot create order: sender address is not set`).
 
 <Card title="Partner Onboarding" icon="rocket" href="/gateway/onboarding">
   Get an API key and go live — full flow and contact details
@@ -44,6 +47,10 @@ Authorization: Bearer <api-key>
 ```
 
 Keys are exactly 32 characters long. The SDK takes the same key via `new GatewaySDK({ apiKey })` and sets the header for you.
+
+<Callout>
+An onramp quote is bound to the API key that requested it: `create-order` must carry the same key, or no key if the quote was requested without one. Request a fresh quote with your key instead of switching keys on an existing quote.
+</Callout>
 
 ## How It Works
 

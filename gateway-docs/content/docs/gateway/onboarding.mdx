@@ -12,19 +12,24 @@ best-in-market rates.
 
 ## Onboarding as an API partner
 
-You integrate via our self-serve API. We recommend requesting an **API key** —
-it gives you three perks:
+You integrate via our self-serve API. Get an **API key** before going live —
+keyless access is for testing only and is restricted (lower rate limits, and
+Bitcoin onramps must include the `sender` address unless created with a
+registered integrator API key). An API key gives you:
 
 - **Integrator pricing** — quotes and orders made with your key use the pricing
   agreed for your integration
 - **Analytics dashboard** — monitor volume, orders, and affiliate earnings
 - **Higher rate limits** than keyless usage
+- **Walletless onramps** — Bitcoin onramps can omit `sender` when created with
+  your key, provided it is a registered integrator key other than the BOB UI's or
+  multiswap's (an unrecognised key counts as no key)
 
 ## Onboarding steps
 
 1. **Build.** The [docs](/gateway/integration) have everything you need for
    the API and SDK.
-2. **Get your API key (recommended).** Contact a BOB team member or email
+2. **Get your API key.** Contact a BOB team member or email
    [gateway@gobob.xyz](mailto:gateway@gobob.xyz) with your project name and
    the purpose of the key.
 3. **Go live.** Add your key, run a test swap end-to-end, done.
@@ -47,9 +52,11 @@ it gives you three perks:
 ## FAQ
 
 **Do I need an API key to use the API?**
-No — the API is self-serve. A key is recommended: without one you won't get
-your integrator pricing or your analytics dashboard, and you'll be on lower
-rate limits.
+Yes for integration. Keyless requests work for testing, but functionality and
+limits are restricted: lower rate limits, no walletless onramps (Bitcoin
+onramps must include `sender` unless created with a registered integrator API key
+other than the BOB UI's or multiswap's; an unrecognised key counts as no key), and
+no integrator pricing or analytics dashboard.
 
 **How do affiliate fees work?**
 You set them per quote: an EVM payout address and a rate in bps. The fee is

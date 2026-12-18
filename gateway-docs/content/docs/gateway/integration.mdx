@@ -64,27 +64,70 @@ const gatewaySDK = new GatewaySDK();
 const gatewaySDKStaging = new GatewaySDK({ basePath: STAGING_GATEWAY_BASE_URL });
 ```
 
+Use this keyless client for local testing only. For production, configure your API key on your backend as shown under [Authentication](#authentication).
+
 ### Authentication
 
-API keys are **optional** — the API is reachable without authentication. A key unlocks:
+API keys are **optional for testing only**. Keyless requests work for evaluation, but functionality and limits are restricted — get an API key before integrating for production. A key unlocks:
 
 - **Integrator pricing** — quotes and orders made with your key use the pricing agreed for your integration
 - **Analytics dashboard** — your orders, volume, and affiliate earnings
 - **Higher rate limits** than keyless usage
+- **Walletless onramps** — a Bitcoin onramp can omit `sender` (`fromUserAddress`) only when it is created with a registered integrator API key other than the BOB UI's or multiswap's; an unrecognised key counts as no key
+
+Without such a key, a Bitcoin onramp must name the Bitcoin `sender` address. A senderless onramp is refused with `400 INVALID_REQUEST` (`Cannot create order: sender address is not set`).
 
 <Card title="Partner Onboarding" icon="rocket" href="/gateway/onboarding">
   Get an API key and go live — full flow and contact details
 </Card>
 
-Once you have a key, pass it in the options object:
+### Keep your API key on the backend
+
+Your API key is a private server-side credential: never put it in browser code or expose it to users. Use it only on your backend, and route the browser's Gateway calls through that backend so the same key applies to both quote and order creation.
+
+On the server, create the SDK client with the key:
 
 ```typescript
+// Server only — never bundle this into browser code.
 import { GatewaySDK } from '@gobob/bob-sdk';
 
-const gatewaySDK = new GatewaySDK({ apiKey: 'your-api-key' });
+const gatewaySDK = new GatewaySDK({ apiKey: process.env.GATEWAY_API_KEY! });
 ```
 
-The API key must be exactly 32 characters long. When provided, the SDK will include it in the `Authorization` header as a Bearer token (`Authorization: Bearer <api-key>`). If you're calling the API directly, set the same header on every V4 request.
+For a browser integration, proxy Gateway requests through your backend and create the browser SDK client against that proxy. The key is added server-side; the browser only talks to its own origin, and wallet signing stays in the browser.
+
+```typescript
+// Express route (server only). Mount express.json() before this route.
+const GATEWAY_API = 'https://gateway-api-mainnet.gobob.xyz';
+
+app.all('/api/gateway/*', async (req, res) => {
+  const path = req.path.slice('/api/gateway'.length);
+  const query = req.url.includes('?') ? req.url.slice(req.url.indexOf('?')) : '';
+  const upstream = await fetch(`${GATEWAY_API}${path}${query}`, {
+    method: req.method,
+    headers: {
+      Authorization: `Bearer ${process.env.GATEWAY_API_KEY!}`,
+      ...(req.method === 'GET' ? {} : { 'Content-Type': 'application/json' }),
+    },
+    body: ['GET', 'HEAD'].includes(req.method) ? undefined : JSON.stringify(req.body),
+  });
+  res
+    .status(upstream.status)
+    .type(upstream.headers.get('Content-Type') ?? 'application/json')
+    .send(await upstream.text());
+});
+```
+
+```typescript
+// Browser: no API key here. Quote and create-order both go through your backend.
+import { GatewaySDK } from '@gobob/bob-sdk';
+
+const gatewaySDK = new GatewaySDK({ basePath: '/api/gateway' });
+```
+
+The API key must be exactly 32 characters long. The SDK sets the `Authorization` header as a Bearer token on every request; when calling the API directly, set that header server-side on every V4 request.
+
+An onramp quote is bound to the API key that requested it: `create-order` must carry the same key, or no key if the quote was requested without one. Request a fresh quote with your key instead of switching keys on an existing quote.
 
 ## Get Available Routes
 
@@ -203,6 +246,10 @@ const quote = await gatewaySDK.getQuote({
 On EVM chains, token parameters (`fromToken`, `toToken`) must be `0x`-prefixed hex addresses, not symbols; on Tron they are Base58 identifiers. Use `getRoutes()` to find supported token addresses. For BTC, use the zero address `0x0000000000000000000000000000000000000000`.
 </Callout>
 
+<Callout>
+Bitcoin onramps must include the user's Bitcoin `sender` (`fromUserAddress`) unless your requests carry a registered integrator API key other than the BOB UI's or multiswap's. Otherwise a senderless onramp is refused at `create-order`; an unrecognised key counts as no key.
+</Callout>
+
 <Callout type="idea">
 Display quote fields like fees and estimated time to give users transparency about the transaction. See the section below for how to access these fields.
 </Callout>
@@ -288,6 +335,10 @@ You don't need to handle all quote types — for supported pairs, the response t
 ## Execute the Quote
 
 Execute the quote by having the user sign the Bitcoin transaction. `executeQuote` returns `{ order, tx }`; keep the order ID to monitor settlement. Without `btcSigner`, it returns an onramp order with no `tx` so the user can pay its Bitcoin deposit address externally. A source-chain `refundAddress` is still required.
+
+<Callout>
+In a browser integration, use the SDK client pointed at your backend proxy (`basePath: '/api/gateway'` above), so `getQuote` and `create-order` are both made server-side with your key while wallet signing stays in the browser. Never create the SDK client with `apiKey` in browser code.
+</Callout>
 
 <Tabs items={["Reown AppKit","OKX Wallet","Custom Adapter"]}>
 
