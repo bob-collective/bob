@@ -14,14 +14,16 @@ best-in-market rates.
 
 You integrate via our self-serve API. Get an **API key** before going live —
 keyless access is for testing only and is restricted (lower rate limits, and
-Bitcoin onramps must include the `sender` address). An API key gives you:
+Bitcoin onramps must include the `sender` address unless created with a
+registered integrator API key). An API key gives you:
 
 - **Integrator pricing** — quotes and orders made with your key use the pricing
   agreed for your integration
 - **Analytics dashboard** — monitor volume, orders, and affiliate earnings
 - **Higher rate limits** than keyless usage
 - **Walletless onramps** — Bitcoin onramps can omit `sender` when created with
-  your key
+  your key, provided it is a registered integrator key other than the BOB UI's or
+  multiswap's (an unrecognised key counts as no key)
 
 ## Onboarding steps
 
@@ -52,8 +54,9 @@ Bitcoin onramps must include the `sender` address). An API key gives you:
 **Do I need an API key to use the API?**
 Yes for integration. Keyless requests work for testing, but functionality and
 limits are restricted: lower rate limits, no walletless onramps (Bitcoin
-onramps must include `sender`), and no integrator pricing or analytics
-dashboard.
+onramps must include `sender` unless created with a registered integrator API key
+other than the BOB UI's or multiswap's; an unrecognised key counts as no key), and
+no integrator pricing or analytics dashboard.
 
 **How do affiliate fees work?**
 You set them per quote: an EVM payout address and a rate in bps. The fee is

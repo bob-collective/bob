@@ -13,7 +13,7 @@ On a BTC-to-X swap, the release on Ethereum (the payout plus any onward swap or 
 On an X-to-BTC swap, the user's USDT stays escrowed in the offramp registry until an SPV proof of the Bitcoin payout is verified on-chain. If the payout never happens, Gateway refunds the escrow to the user once the on-chain refund delay has elapsed. Either way the funds can only go to the user or to a solver that proved it paid them. See [Refunds](/gateway/refunds) for details.
 
 ### Do I need Bitcoin wallet support?
-Yes, your frontend needs Bitcoin wallet integration. See the [wallet guide](/gateway/wallets) for implementation details. Walletless onramps (no `sender`) require an integrator API key; without one, Bitcoin onramps must include the user's Bitcoin `sender` address.
+Yes, your frontend needs Bitcoin wallet integration. See the [wallet guide](/gateway/wallets) for implementation details. Walletless onramps (no `sender`) require a registered integrator API key other than the BOB UI's or multiswap's; an unrecognised key counts as no key. Otherwise Bitcoin onramps must include the user's Bitcoin `sender` address.
 
 ### Is there a testnet?
 There is no public Gateway testnet (staging also runs on Bitcoin and EVM mainnets). Test with small mainnet amounts. Request a quote without creating an order to inspect fees and output, and keep `create_order` / `register_tx` behind user confirmation.

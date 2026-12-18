@@ -32,9 +32,9 @@ API keys are **optional for testing only**. Keyless requests work for evaluation
 - **Integrator pricing** — quotes and orders made with your key use the pricing agreed for your integration
 - **Analytics dashboard** — your orders, volume, and affiliate earnings
 - **Higher rate limits** than keyless usage
-- **Walletless onramps** — a Bitcoin onramp can omit `sender` only when it is created with a registered integrator API key
+- **Walletless onramps** — a Bitcoin onramp can omit `sender` only when it is created with a registered integrator API key other than the BOB UI's or multiswap's; an unrecognised key counts as no key
 
-Without a key, a Bitcoin onramp must name the Bitcoin `sender` address. A senderless onramp is refused with `400 INVALID_REQUEST` (`Cannot create order: sender address is not set`).
+Without such a key, a Bitcoin onramp must name the Bitcoin `sender` address. A senderless onramp is refused with `400 INVALID_REQUEST` (`Cannot create order: sender address is not set`).
 
 <Card title="Partner Onboarding" icon="rocket" href="/gateway/onboarding">
   Get an API key and go live — full flow and contact details
